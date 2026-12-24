@@ -354,17 +354,17 @@ Esperado: 47 em `frontend/` e 59 em `online/`.
 - Criar: `online/.env.exemplo`
 - Alterar: `README.md`, `docs/desenho-backend.md`, `docs/desenho-frontend.md`
 
-- [ ] **Passo 1: Escrever**
+- [x] **Passo 1: Escrever**
 
 `.env.exemplo` explica `SENHA` (longa e sem o sinal `$`, que o `cf` interpreta) e `CLOUDFLARE_ACCOUNT_ID`.
 
 O README ganha a seção "Versão online": o que é, como experimentar no computador, publicar, trocar a senha e rodar os testes. O aviso de não publicar a API passa a valer só para a versão do computador. Os dois desenhos apontam para este em "Fora do escopo".
 
-- [ ] **Passo 2: Conferir os comandos num clone limpo**
+- [x] **Passo 2: Conferir os comandos num clone limpo**
 
 Seguir o README do começo ao fim, menos a publicação. Esperado: tudo funciona sem passos extras.
 
-- [ ] **Passo 3: Commit**
+- [x] **Passo 3: Commit**
 
 `git add README.md docs online/.env.exemplo` e `git commit -m "docs: instruções da versão online"`.
 

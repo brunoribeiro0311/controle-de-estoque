@@ -21,6 +21,8 @@ Vale aqui o mesmo critério do backend: o projeto falha, mesmo funcionando, se o
 
 Login, busca, paginação e publicação na internet. O uso pelo celular também fica fora, porque a API atende só ao próprio computador.
 
+A publicação na internet e o uso pelo celular vieram depois, com senha, e têm um [desenho próprio](desenho-online.md).
+
 ## Caminhos considerados
 
 | Caminho | A favor | Contra |

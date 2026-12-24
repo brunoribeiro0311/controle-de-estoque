@@ -44,9 +44,26 @@ Se as telas avisarem que não foi possível falar com a API, confira se o termin
 
 O banco é criado sozinho em `backend/dados/` e as imagens dos produtos ficam em `backend/uploads/`. As duas pastas ficam só no seu computador, fora do Git. Para começar do zero, pare a API e apague as duas.
 
+## Versão online
+
+O mesmo sistema também funciona na internet, pelo computador ou pelo celular, no plano gratuito da [Cloudflare](https://www.cloudflare.com/). Ele pede uma senha para entrar e guarda os dados lá, separados dos do seu computador. O que essa versão tem de próprio fica na pasta `online`; o resto do código é o mesmo.
+
+**Para experimentar no computador**, rode `npm install` nas pastas `backend`, `frontend` e `online`. Depois, na pasta `online`:
+
+1. Copie o arquivo `.env.exemplo` com o nome `.env` e escolha uma senha nele.
+2. Rode `npm start`. O navegador abre em `http://localhost:4173/`.
+
+**Para publicar na sua conta**, ainda na pasta `online`:
+
+1. Rode `npx cf auth login` e entre na sua conta da Cloudflare.
+2. Rode `npx cf auth whoami` e copie o número da conta para `CLOUDFLARE_ACCOUNT_ID`, no `.env`.
+3. Rode `npm run publicar`. No fim, aparece o endereço do site. Na primeira vez, o comando pode pedir um nome para a sua conta, que faz parte do endereço.
+
+Publicar de novo atualiza o site e mantém os dados. Para trocar a senha, mude o `.env` e publique de novo: todos precisarão entrar outra vez.
+
 ## Como testar
 
-Os testes automáticos usam um banco temporário e não mexem nos seus dados. Os das telas usam a API de verdade, então rode `npm install` nas duas pastas antes.
+Os testes automáticos usam um banco temporário e não mexem nos seus dados. Rode `npm install` nas três pastas antes: os das telas usam a API de verdade, e os da versão online, as telas e a API.
 
 ```bash
 cd backend
@@ -55,6 +72,11 @@ npm test
 
 ```bash
 cd frontend
+npm test
+```
+
+```bash
+cd online
 npm test
 ```
 
@@ -70,5 +92,6 @@ Para testar a API pelo Postman:
 
 - [Desenho do frontend](docs/desenho-frontend.md): as páginas e as regras das telas.
 - [Desenho do backend](docs/desenho-backend.md): os endereços da API, as mensagens e as regras de cada campo.
+- [Desenho da versão online](docs/desenho-online.md): a senha, as imagens e os limites.
 
-A API não tem login. Por isso, ela só responde a pedidos feitos no próprio computador. Não a publique na internet.
+Na versão do computador, a API não tem senha. Por isso, ela só responde a pedidos feitos no próprio computador. Não a publique na internet: para isso existe a versão online.

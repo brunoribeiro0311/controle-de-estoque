@@ -21,6 +21,8 @@ O projeto falha, mesmo funcionando, se o código for difícil de entender e adap
 
 Login, entrada e saída de estoque e publicação na internet, porque a apostila não pede. Sem login, qualquer pessoa com acesso à API pode apagar os dados, então ela atende só ao próprio computador. Pelo navegador, ela recusa pedidos de outros sites.
 
+A publicação na internet veio depois, com senha, e tem um [desenho próprio](desenho-online.md).
+
 ## Caminhos considerados
 
 | Caminho | A favor | Contra |
