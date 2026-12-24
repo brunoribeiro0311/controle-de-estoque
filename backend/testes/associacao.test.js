@@ -67,3 +67,20 @@ test('excluir um lado apaga a associação e preserva o outro', async () => {
   assert.equal((await pedir('DELETE', `/produtos/${p}`)).status, 200);
   assert.deepEqual((await pedir('GET', `/fornecedores/${outro}/produtos`)).corpo, []);
 });
+
+test('um produto tem vários fornecedores, e um fornecedor, vários produtos', async () => {
+  const p2 = (await pedir('POST', '/produtos', produto({ nome: 'Água mineral', codigoBarras: '111' }))).corpo.produto.id;
+  const f2 = (await pedir('POST', '/fornecedores', fornecedor({ nome: 'Águas do Sul', cnpj: '11.222.333/0001-81' }))).corpo.fornecedor.id;
+  for (const [produtoId, fornecedorId] of [[p, f], [p, f2], [p2, f]]) {
+    assert.equal((await pedir('POST', `/produtos/${produtoId}/fornecedores`, { fornecedorId })).status, 201);
+  }
+  const nomes = async (caminho) => (await pedir('GET', caminho)).corpo.map((x) => x.nome);
+  assert.deepEqual(await nomes(`/produtos/${p}/fornecedores`), ['Águas do Sul', 'Distribuidora Central']);
+  assert.deepEqual(await nomes(`/produtos/${p2}/fornecedores`), ['Distribuidora Central']);
+  assert.deepEqual(await nomes(`/fornecedores/${f}/produtos`), ['Água mineral', 'Café torrado 500 g']);
+  assert.deepEqual(await nomes(`/fornecedores/${f2}/produtos`), ['Café torrado 500 g']);
+
+  assert.equal((await pedir('DELETE', `/produtos/${p}/fornecedores/${f}`)).status, 200);
+  assert.deepEqual(await nomes(`/produtos/${p}/fornecedores`), ['Águas do Sul']);
+  assert.deepEqual(await nomes(`/produtos/${p2}/fornecedores`), ['Distribuidora Central']);
+});

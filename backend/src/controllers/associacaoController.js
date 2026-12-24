@@ -1,5 +1,5 @@
 const banco = require('../banco');
-const { texto } = require('../regras/texto');
+const { texto, porNome } = require('../regras/texto');
 
 function buscarProduto(id) {
   return banco.prepare('SELECT id FROM produtos WHERE id = ?').get(id);
@@ -24,8 +24,7 @@ function fornecedoresDoProduto(req, res) {
     SELECT fornecedores.* FROM fornecedores
     JOIN produto_fornecedor ON produto_fornecedor.fornecedorId = fornecedores.id
     WHERE produto_fornecedor.produtoId = ?
-    ORDER BY fornecedores.nome COLLATE NOCASE
-  `).all(produto.id));
+  `).all(produto.id).sort(porNome));
 }
 
 function produtosDoFornecedor(req, res) {
@@ -35,8 +34,7 @@ function produtosDoFornecedor(req, res) {
     SELECT produtos.* FROM produtos
     JOIN produto_fornecedor ON produto_fornecedor.produtoId = produtos.id
     WHERE produto_fornecedor.fornecedorId = ?
-    ORDER BY produtos.nome COLLATE NOCASE
-  `).all(fornecedor.id));
+  `).all(fornecedor.id).sort(porNome));
 }
 
 function associar(req, res) {

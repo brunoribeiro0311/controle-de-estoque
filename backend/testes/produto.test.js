@@ -93,3 +93,10 @@ test('exclui e depois responde 404', async () => {
     assert.deepEqual(depois.corpo, { mensagem: 'Produto não encontrado.' });
   }
 });
+
+test('a ordem alfabética respeita os acentos', async () => {
+  for (const [i, nome] of ['Zebra', 'Óleo', 'Abacaxi', 'Água'].entries()) {
+    await pedir('POST', '/produtos', produto({ nome, codigoBarras: String(i) }));
+  }
+  assert.deepEqual((await pedir('GET', '/produtos')).corpo.map((x) => x.nome), ['Abacaxi', 'Água', 'Óleo', 'Zebra']);
+});

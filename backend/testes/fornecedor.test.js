@@ -88,3 +88,18 @@ test('exclui e depois responde 404', async () => {
     assert.deepEqual(depois.corpo, { mensagem: 'Fornecedor não encontrado.' });
   }
 });
+
+test('a ordem alfabética respeita os acentos', async () => {
+  await pedir('POST', '/fornecedores', fornecedor({ nome: 'Zeta' }));
+  await pedir('POST', '/fornecedores', fornecedor({ nome: 'Águas do Sul', cnpj: '11.222.333/0001-81' }));
+  await pedir('POST', '/fornecedores', fornecedor({ nome: 'Bebidas Já', cnpj: '00.000.000/0001-91' }));
+  assert.deepEqual((await pedir('GET', '/fornecedores')).corpo.map((f) => f.nome), ['Águas do Sul', 'Bebidas Já', 'Zeta']);
+});
+
+test('recusa telefone com ramal ou código do país, em vez de gravar outro número', async () => {
+  for (const telefone of ['(61) 3333-4444 ramal 2', '+55 (61) 3333-4444']) {
+    const r = await pedir('POST', '/fornecedores', fornecedor({ telefone }));
+    assert.equal(r.status, 400, telefone);
+    assert.deepEqual(r.corpo.erros, { telefone: 'Telefone inválido. Informe DDD e número.' });
+  }
+});

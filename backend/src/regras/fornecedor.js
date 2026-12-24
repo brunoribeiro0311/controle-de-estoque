@@ -21,7 +21,8 @@ function validarFornecedor(corpo) {
   if (!dados.endereco) erros.endereco = 'Informe o endereço.';
 
   if (!dados.telefone) erros.telefone = 'Informe o telefone.';
-  dados.telefone = dados.telefone.replace(/\D/g, '');
+  // As letras ficam, para "3333-4444 ramal 2" ser recusado em vez de virar outro número.
+  dados.telefone = dados.telefone.replace(/[^a-z\d]/gi, '');
   if (!erros.telefone && !/^\d{10,11}$/.test(dados.telefone)) {
     erros.telefone = 'Telefone inválido. Informe DDD e número.';
   }

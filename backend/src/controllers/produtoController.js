@@ -1,6 +1,7 @@
 const banco = require('../banco');
 const imagens = require('../imagens');
 const { validarProduto } = require('../regras/produto');
+const { porNome } = require('../regras/texto');
 
 function validarPedido(req) {
   const { dados, erros } = validarProduto(req.body);
@@ -41,7 +42,7 @@ function responderRepetido(res) {
 }
 
 function listar(req, res) {
-  res.json(banco.prepare('SELECT * FROM produtos ORDER BY nome COLLATE NOCASE').all());
+  res.json(banco.prepare('SELECT * FROM produtos').all().sort(porNome));
 }
 
 function mostrar(req, res) {

@@ -1,5 +1,6 @@
 const banco = require('../banco');
 const { validarFornecedor } = require('../regras/fornecedor');
+const { porNome } = require('../regras/texto');
 
 function buscar(id) {
   return banco.prepare('SELECT * FROM fornecedores WHERE id = ?').get(id);
@@ -22,7 +23,7 @@ function responderRepetido(res) {
 }
 
 function listar(req, res) {
-  res.json(banco.prepare('SELECT * FROM fornecedores ORDER BY nome COLLATE NOCASE').all());
+  res.json(banco.prepare('SELECT * FROM fornecedores').all().sort(porNome));
 }
 
 function mostrar(req, res) {
