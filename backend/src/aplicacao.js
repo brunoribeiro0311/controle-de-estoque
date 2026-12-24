@@ -4,6 +4,7 @@ const { MulterError } = require('multer');
 const imagens = require('./imagens');
 const fornecedores = require('./controllers/fornecedorController');
 const produtos = require('./controllers/produtoController');
+const associacoes = require('./controllers/associacaoController');
 
 const aplicacao = express();
 
@@ -26,6 +27,11 @@ aplicacao.get('/produtos/:id', produtos.mostrar);
 aplicacao.post('/produtos', imagens.receber, produtos.cadastrar);
 aplicacao.put('/produtos/:id', imagens.receber, produtos.editar);
 aplicacao.delete('/produtos/:id', produtos.excluir);
+
+aplicacao.get('/produtos/:id/fornecedores', associacoes.fornecedoresDoProduto);
+aplicacao.post('/produtos/:id/fornecedores', associacoes.associar);
+aplicacao.delete('/produtos/:id/fornecedores/:fornecedorId', associacoes.desassociar);
+aplicacao.get('/fornecedores/:id/produtos', associacoes.produtosDoFornecedor);
 
 aplicacao.use((req, res) => {
   res.status(404).json({ mensagem: 'Endereço não encontrado.' });

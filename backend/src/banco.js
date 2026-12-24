@@ -29,6 +29,12 @@ banco.exec(`
     dataValidade TEXT,
     imagem TEXT
   ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS produto_fornecedor (
+    produtoId INTEGER NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
+    fornecedorId INTEGER NOT NULL REFERENCES fornecedores(id) ON DELETE CASCADE,
+    PRIMARY KEY (produtoId, fornecedorId)
+  ) STRICT;
 `);
 
 module.exports = banco;
