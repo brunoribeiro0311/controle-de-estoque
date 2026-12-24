@@ -387,8 +387,13 @@ O que a conferência mudou:
 
 ## Publicação
 
-- [ ] `cf auth whoami` mostra a conta certa.
-- [ ] `npm run publicar` termina sem erro.
-- [ ] No endereço publicado: pedido de senha, entrada, cadastro, foto de 5 MB, várias fotos grandes ao mesmo tempo e Sair.
-- [ ] Publicar de novo e ver que os dados continuam lá.
-- [ ] Cadastrar os exemplos.
+- [x] `cf auth whoami` mostra a conta certa.
+- [x] `npm run publicar` termina sem erro.
+- [x] No endereço publicado: pedido de senha, entrada, cadastro, foto de 5 MB, várias fotos grandes ao mesmo tempo e Sair.
+- [x] Publicar de novo e ver que os dados continuam lá.
+- [x] Cadastrar os exemplos.
+
+O que a publicação mudou:
+
+- Um endereço que não existe dentro de `/assets/` abria as telas, sem dados, para quem não tinha entrado. Era efeito de `notFoundHandling`. Sem essa opção, ele responde 404, e o próprio Worker entrega a página das telas a quem entrou. A versão online fica com 61 testes.
+- Os exemplos são os mesmos das imagens do README. Foram cadastrados pelo site, e não por código do projeto.
