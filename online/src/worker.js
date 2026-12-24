@@ -42,7 +42,7 @@ function responder(pedido, env) {
   if (pedido.method === 'POST') {
     return url.pathname === '/sair' ? irPara(new URL('/', url), '', 0) : entrar(pedido, env);
   }
-  return entrou ? abrirTela(pedido, env) : pedirSenha(401);
+  return entrou ? abrirTela(url, env) : pedirSenha(401);
 }
 
 async function entrar(pedido, env) {
@@ -72,8 +72,9 @@ async function chamarApi(pedido, url, env) {
   }
 }
 
-async function abrirTela(pedido, env) {
-  const tela = await env.TELAS.fetch(pedido);
+// Todas as telas são a mesma página, que mostra a tela certa para cada endereço.
+async function abrirTela(url, env) {
+  const tela = await env.TELAS.fetch(new URL('/', url));
   const resposta = new Response(tela.body, tela);
   resposta.headers.set('Cache-Control', 'no-store'); // para a tela não reaparecer depois de Sair
   return resposta;

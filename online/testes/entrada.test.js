@@ -21,6 +21,12 @@ test('sem entrar, qualquer página mostra o pedido de senha', async () => {
   }
 });
 
+test('sem entrar, um arquivo que não existe não abre as telas', async () => {
+  const resposta = await abrirPagina('/assets/nao-existe.js');
+  assert.equal(resposta.status, 404);
+  assert.doesNotMatch(await resposta.text(), /id="root"/);
+});
+
 test('sem entrar, a API não mostra nem muda dados', async () => {
   const { id, imagem } = (await pedir('POST', '/produtos', formulario(produto(), PNG))).corpo.produto;
   const antes = (await pedir('GET', '/produtos')).corpo;

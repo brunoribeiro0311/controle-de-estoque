@@ -8,8 +8,6 @@ export default defineConfig({
     entrypoint: './src/worker.js',
     compatibilityDate: '2026-12-17',
     assets: {
-      // Endereços como /produtos/7 são das telas: abrem o index.html.
-      notFoundHandling: 'single-page-application',
       // O código das telas sai direto. Todo o resto passa antes pelo Worker.
       runWorkerFirst: ['/*', '!/assets/*', '!/icone.svg'],
     },
