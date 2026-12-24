@@ -13,7 +13,7 @@ const banco = require('../src/banco');
 let servidor;
 
 async function iniciar() {
-  servidor = aplicacao.listen(0);
+  servidor = aplicacao.listen(0, '127.0.0.1');
   await once(servidor, 'listening');
 }
 

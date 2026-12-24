@@ -47,6 +47,7 @@ test('cadastro recusado não deixa imagem na pasta', async () => {
 test('editar sem imagem mantém a atual; com imagem nova, apaga a antiga', async () => {
   const { id, imagem } = (await pedir('POST', '/produtos', formulario(produto(), PNG))).corpo.produto;
   assert.equal((await pedir('PUT', `/produtos/${id}`, produto())).corpo.produto.imagem, imagem);
+  assert.deepEqual(arquivosGuardados(), [path.basename(imagem)]);
   const nova = (await pedir('PUT', `/produtos/${id}`, formulario(produto(), PNG))).corpo.produto.imagem;
   assert.notEqual(nova, imagem);
   assert.deepEqual(arquivosGuardados(), [path.basename(nova)]);
