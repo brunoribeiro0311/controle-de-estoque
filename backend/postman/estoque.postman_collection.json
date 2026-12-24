@@ -1,0 +1,800 @@
+{
+  "info": {
+    "name": "Controle de estoque",
+    "description": "Rode as pastas na ordem. A última apaga o que as outras criaram.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Fornecedores",
+      "item": [
+        {
+          "name": "Cadastrar fornecedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor cadastrado com sucesso!\"));",
+                  "pm.collectionVariables.set('fornecedorId', corpo.fornecedor.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Distribuidora Central\",\n  \"cnpj\": \"12.345.678/0001-95\",\n  \"endereco\": \"Rua das Flores, 100, Brasília - DF\",\n  \"telefone\": \"(61) 3333-4444\",\n  \"email\": \"contato@exemplo.com.br\",\n  \"contato\": \"Ana Souza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Repetir o CNPJ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor com esse CNPJ já está cadastrado!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Distribuidora Central\",\n  \"cnpj\": \"12.345.678/0001-95\",\n  \"endereco\": \"Rua das Flores, 100, Brasília - DF\",\n  \"telefone\": \"(61) 3333-4444\",\n  \"email\": \"contato@exemplo.com.br\",\n  \"contato\": \"Ana Souza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar com CNPJ inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Verifique os campos informados.\"));",
+                  "pm.test('aponta o CNPJ', () => pm.expect(corpo.erros.cnpj).to.eql('CNPJ inválido.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Distribuidora Central\",\n  \"cnpj\": \"12.345.678/0001-90\",\n  \"endereco\": \"Rua das Flores, 100, Brasília - DF\",\n  \"telefone\": \"(61) 3333-4444\",\n  \"email\": \"contato@exemplo.com.br\",\n  \"contato\": \"Ana Souza\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar fornecedores",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('traz o cadastro', () => pm.expect(corpo.map((item) => String(item.id))).to.include(String(pm.collectionVariables.get('fornecedorId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mostrar fornecedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('é o fornecedor cadastrado', () => pm.expect(corpo.cnpj).to.eql('12345678000195'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores/{{fornecedorId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores",
+                "{{fornecedorId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar fornecedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor atualizado com sucesso!\"));",
+                  "pm.test('muda o contato', () => pm.expect(corpo.fornecedor.contato).to.eql('Carlos Lima'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores/{{fornecedorId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores",
+                "{{fornecedorId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Distribuidora Central\",\n  \"cnpj\": \"12.345.678/0001-95\",\n  \"endereco\": \"Rua das Flores, 100, Brasília - DF\",\n  \"telefone\": \"(61) 3333-4444\",\n  \"email\": \"contato@exemplo.com.br\",\n  \"contato\": \"Carlos Lima\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "Cadastrar produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Produto cadastrado com sucesso!\"));",
+                  "pm.collectionVariables.set('produtoId', corpo.produto.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nome",
+                  "value": "Café torrado 500 g",
+                  "type": "text"
+                },
+                {
+                  "key": "codigoBarras",
+                  "value": "7891234567895",
+                  "type": "text"
+                },
+                {
+                  "key": "descricao",
+                  "value": "Pacote de café torrado e moído",
+                  "type": "text"
+                },
+                {
+                  "key": "preco",
+                  "value": "19.90",
+                  "type": "text"
+                },
+                {
+                  "key": "quantidade",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "Alimentos",
+                  "type": "text"
+                },
+                {
+                  "key": "dataValidade",
+                  "value": "2027-06-30",
+                  "type": "text"
+                },
+                {
+                  "key": "imagem",
+                  "type": "file",
+                  "src": [],
+                  "description": "Opcional: escolha uma imagem JPG, PNG ou WebP de até 5 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Repetir o código de barras",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Produto com este código de barras já está cadastrado!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Café torrado 500 g\",\n  \"codigoBarras\": \"7891234567895\",\n  \"descricao\": \"Pacote de café torrado e moído\",\n  \"preco\": \"19.90\",\n  \"quantidade\": \"10\",\n  \"categoria\": \"Alimentos\",\n  \"dataValidade\": \"2027-06-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadastrar sem nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 400', () => pm.response.to.have.status(400));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Verifique os campos informados.\"));",
+                  "pm.test('aponta o nome', () => pm.expect(corpo.erros.nome).to.eql('Informe o nome do produto.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\",\n  \"codigoBarras\": \"7891234567895\",\n  \"descricao\": \"Pacote de café torrado e moído\",\n  \"preco\": \"19.90\",\n  \"quantidade\": \"10\",\n  \"categoria\": \"Alimentos\",\n  \"dataValidade\": \"2027-06-30\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar produtos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('traz o cadastro', () => pm.expect(corpo.map((item) => String(item.id))).to.include(String(pm.collectionVariables.get('produtoId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mostrar produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('é o produto cadastrado', () => pm.expect(corpo.codigoBarras).to.eql('7891234567895'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Produto atualizado com sucesso!\"));",
+                  "pm.test('muda a quantidade', () => pm.expect(corpo.produto.quantidade).to.eql(25));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nome",
+                  "value": "Café torrado 500 g",
+                  "type": "text"
+                },
+                {
+                  "key": "codigoBarras",
+                  "value": "7891234567895",
+                  "type": "text"
+                },
+                {
+                  "key": "descricao",
+                  "value": "Pacote de café torrado e moído",
+                  "type": "text"
+                },
+                {
+                  "key": "preco",
+                  "value": "19.90",
+                  "type": "text"
+                },
+                {
+                  "key": "quantidade",
+                  "value": "25",
+                  "type": "text"
+                },
+                {
+                  "key": "categoria",
+                  "value": "Alimentos",
+                  "type": "text"
+                },
+                {
+                  "key": "dataValidade",
+                  "value": "2027-06-30",
+                  "type": "text"
+                },
+                {
+                  "key": "imagem",
+                  "type": "file",
+                  "src": [],
+                  "description": "Opcional: escolha uma imagem JPG, PNG ou WebP de até 5 MB."
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Associação",
+      "item": [
+        {
+          "name": "Associar fornecedor ao produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 201', () => pm.response.to.have.status(201));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor associado com sucesso ao produto!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}",
+                "fornecedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fornecedorId\": \"{{fornecedorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Repetir a associação",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 409', () => pm.response.to.have.status(409));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor já está associado a este produto!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}",
+                "fornecedores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fornecedorId\": \"{{fornecedorId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar fornecedores do produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('traz o cadastro', () => pm.expect(corpo.map((item) => String(item.id))).to.include(String(pm.collectionVariables.get('fornecedorId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}/fornecedores",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}",
+                "fornecedores"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar produtos do fornecedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('traz o cadastro', () => pm.expect(corpo.map((item) => String(item.id))).to.include(String(pm.collectionVariables.get('produtoId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores/{{fornecedorId}}/produtos",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores",
+                "{{fornecedorId}}",
+                "produtos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desassociar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor desassociado com sucesso!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}/fornecedores/{{fornecedorId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}",
+                "fornecedores",
+                "{{fornecedorId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Limpeza",
+      "item": [
+        {
+          "name": "Excluir produto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Produto excluído com sucesso!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/produtos/{{produtoId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "produtos",
+                "{{produtoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir fornecedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('responde 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('mensagem', () => pm.expect(corpo.mensagem).to.eql(\"Fornecedor excluído com sucesso!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/fornecedores/{{fornecedorId}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "fornecedores",
+                "{{fornecedorId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "fornecedorId",
+      "value": ""
+    },
+    {
+      "key": "produtoId",
+      "value": ""
+    }
+  ]
+}
