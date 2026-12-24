@@ -58,3 +58,14 @@ test('excluir apaga a imagem, mesmo que o arquivo já tenha sumido', async () =>
   for (const { id } of [um, dois]) assert.equal((await pedir('DELETE', `/produtos/${id}`)).status, 200);
   assert.deepEqual(arquivosGuardados(), []);
 });
+
+test('formulário malformado responde 400', async () => {
+  const cabecalhos = { 'content-type': 'multipart/form-data' };
+  const r = await pedir('POST', '/produtos', 'qualquer coisa', cabecalhos);
+  assert.equal(r.status, 400);
+  assert.deepEqual(r.corpo, { mensagem: 'Não foi possível ler os dados enviados.' });
+  const cortado = await pedir('POST', '/produtos', '--X\r\nContent-Disposition: form-data; name="nome"\r\n\r\nabc', {
+    'content-type': 'multipart/form-data; boundary=X',
+  });
+  assert.equal(cortado.status, 400);
+});

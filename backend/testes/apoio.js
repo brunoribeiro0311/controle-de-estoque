@@ -24,7 +24,7 @@ async function parar() {
   fs.rmSync(process.env.PASTA_UPLOADS, { recursive: true, force: true });
 }
 
-async function pedir(metodo, caminho, corpo) {
+async function pedir(metodo, caminho, corpo, cabecalhos) {
   const opcoes = { method: metodo };
   if (corpo instanceof FormData) {
     opcoes.body = corpo;
@@ -32,6 +32,7 @@ async function pedir(metodo, caminho, corpo) {
     opcoes.headers = { 'content-type': 'application/json' };
     opcoes.body = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
   }
+  if (cabecalhos) opcoes.headers = cabecalhos;
   const resposta = await fetch(`http://localhost:${servidor.address().port}${caminho}`, opcoes);
   const ehJson = resposta.headers.get('content-type')?.includes('application/json');
   const conteudo = await resposta.text();
