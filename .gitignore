@@ -8,3 +8,6 @@ node_modules/
 # Dados criados pelo backend
 backend/dados/
 backend/uploads/
+
+# Versão final das telas, criada pelo "npm run build"
+frontend/dist/

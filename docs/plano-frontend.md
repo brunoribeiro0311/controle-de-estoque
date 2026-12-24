@@ -176,6 +176,9 @@ test('o preço digitado em português vai para a API com ponto', () => {
   expect(precoParaApi('1.234')).toBe('1234');
   expect(precoParaApi('')).toBe('');
   expect(precoParaApi('abc')).toBe('abc');
+  // Fora do formato brasileiro, não adivinha: a API recusa.
+  expect(precoParaApi('1.23,45')).toBe('1.23,45');
+  expect(precoParaApi('0.500')).toBe('0.500');
 });
 
 test('preço e data aparecem no formato brasileiro', () => {
@@ -195,7 +198,7 @@ test('preço e data aparecem no formato brasileiro', () => {
 
 - [ ] **Passo 4: Implementar**
 
-Uma função interna preenche a máscara e só escreve um separador quando há caractere depois dele. Sem vírgula, o preço só perde os pontos quando eles separam milhares: `/^\d{1,3}(\.\d{3})+$/`.
+Uma função interna preenche a máscara e só escreve um separador quando há caractere depois dele. O preço só é convertido quando está no formato brasileiro, `/^\d+(,\d+)?$|^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/`; o resto vai como foi digitado.
 
 - [ ] **Passo 5: Rodar e ver passar**
 
