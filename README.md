@@ -39,4 +39,4 @@ Para testar pelo Postman:
 
 A lista de endereços da API, as mensagens e as regras de cada campo estão em [docs/desenho-backend.md](docs/desenho-backend.md).
 
-A API não tem login: use apenas no seu computador, sem publicar na internet.
+A API não tem login. Por isso, ela só responde a pedidos feitos no próprio computador. Não a publique na internet.

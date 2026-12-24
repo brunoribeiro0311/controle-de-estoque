@@ -59,7 +59,7 @@
 - Produz: `apoio.js` exporta `iniciar(): Promise<void>` (porta livre), `parar(): Promise<void>` e `pedir(metodo, caminho, corpo?): Promise<{ status, corpo, cabecalhos }>`. Objeto vai como JSON, `FormData` vai como formulário e texto vai cru como JSON. `corpo` da resposta é `null` quando ela não é JSON.
 - `apoio.js` define `process.env.BANCO = ':memory:'` e `process.env.PASTA_UPLOADS` (pasta temporária) antes de carregar o app.
 
-- [ ] **Passo 1: Criar o `.gitignore` na raiz e iniciar o repositório**
+- [x] **Passo 1: Criar o `.gitignore` na raiz e iniciar o repositório**
 
 ```
 # Material da faculdade: não publicar
@@ -76,11 +76,11 @@ backend/uploads/
 
 Rodar na raiz: `git init -b main` e `git status --short`. Esperado: a apostila e o `.mp4` não aparecem.
 
-- [ ] **Passo 2: Criar o `package.json` e instalar**
+- [x] **Passo 2: Criar o `package.json` e instalar**
 
 Nome `estoque-backend`, `private: true`, `engines.node` igual a `>=24` e os scripts `start` (`node app.js`), `dev` (`node --watch app.js`) e `test` (`node --test`). Rodar `npm install express@5.3.0 multer@2.5.0 cors@2.8.6`, que grava as versões com `^`.
 
-- [ ] **Passo 3: Escrever os testes**
+- [x] **Passo 3: Escrever os testes**
 
 ```js
 test('GET / confirma que a API está no ar', async () => {
@@ -119,25 +119,25 @@ test('app.js não diz que está rodando quando a porta está ocupada', async () 
 });
 ```
 
-- [ ] **Passo 4: Rodar e ver falhar**
+- [x] **Passo 4: Rodar e ver falhar**
 
 `npm test`. Esperado: falha com `Cannot find module '../src/aplicacao'`.
 
-- [ ] **Passo 5: Implementar `aplicacao.js` e `app.js`**
+- [x] **Passo 5: Implementar `aplicacao.js` e `app.js`**
 
 `aplicacao.js`, nesta ordem: `cors()`, `express.json()`, endereços, 404 e tratamento de erros. No tratamento, `erro.status` entre 400 e 499 mantém o status com a mensagem do teste de JSON malformado. O resto vai para `console.error` e responde 500 com `Erro interno no servidor.`
 
 `app.js` usa `process.env.PORTA` ou 3000 e mostra `Servidor rodando em http://localhost:3000/`, como na apostila. No Express 5, o callback de `listen` recebe o erro: nesse caso, mostrar `Não foi possível iniciar na porta <porta>: <motivo>` e sair com código 1.
 
-- [ ] **Passo 6: Rodar e ver passar**
+- [x] **Passo 6: Rodar e ver passar**
 
 `npm test`. Esperado: 5 testes passam.
 
-- [ ] **Passo 7: Criar o `README.md` na raiz**
+- [x] **Passo 7: Criar o `README.md` na raiz**
 
 As duas primeiras linhas são as que a apostila pede: `FACULDADE GRAN (https://faculdade.grancursosonline.com.br/)` e `Projeto Disciplina Projeto Integrador`. O restante vem na Tarefa 7.
 
-- [ ] **Passo 8: Commit**
+- [x] **Passo 8: Commit**
 
 Na raiz: `git add .gitignore README.md docs backend/package.json backend/package-lock.json backend/app.js backend/src backend/testes` e `git commit -m "feat: inicia o servidor da API de estoque"`.
 
@@ -154,7 +154,7 @@ Na raiz: `git add .gitignore README.md docs backend/package.json backend/package
 - Produz: `limparCnpj(valor): string`, em maiúsculas e sem ponto, barra, hífen ou espaço.
 - Produz: `cnpjValido(cnpj): boolean`, que recebe o CNPJ já limpo.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 ```js
 test('aceita CNPJ só com números e com letras', () => {
@@ -175,11 +175,11 @@ test('limpa a pontuação e padroniza as letras', () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `node --test testes/cnpj.test.js`. Esperado: falha com `Cannot find module '../src/regras/cnpj'`.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 O formato é `/^[0-9A-Z]{12}\d{2}$/`, e os 14 caracteres não podem ser todos iguais. Os dois últimos são os dígitos: o primeiro calculado sobre 12 caracteres, o segundo sobre 13.
 
@@ -193,11 +193,11 @@ function digito(base) {
 }
 ```
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `node --test testes/cnpj.test.js`. Esperado: 3 testes passam.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add src/regras testes/cnpj.test.js` e `git commit -m "feat: valida CNPJ numérico e com letras"`.
 
@@ -217,7 +217,7 @@ function digito(base) {
 - Produz: controller com `listar`, `mostrar`, `cadastrar`, `editar` e `excluir`, todos `(req, res) => void`.
 - Produz em `apoio.js`: `limparBanco(): void`, usado antes de cada teste, e `fornecedor(mudancas = {}): object`, com os dados do primeiro teste e CNPJ e telefone pontuados: `12.345.678/0001-95` e `(61) 3333-4444`.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 ```js
 test('1º cenário: cadastra um fornecedor novo', async () => {
@@ -304,11 +304,11 @@ test('exclui e depois responde 404', async () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `node --test testes/fornecedor.test.js`. Esperado: falha, porque `apoio.js` ainda não tem `limparBanco` nem `fornecedor`.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 ```sql
 CREATE TABLE IF NOT EXISTS fornecedores (
@@ -324,11 +324,11 @@ CREATE TABLE IF NOT EXISTS fornecedores (
 
 Telefone: só os dígitos, 10 ou 11. E-mail: `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`. No Express 5, `req.body` é `undefined` quando não há corpo. A repetição é verificada com um `SELECT` antes de gravar, ignorando o próprio `id` na edição. Listagem com `ORDER BY nome COLLATE NOCASE`.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 9 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add src testes` e `git commit -m "feat: cadastro de fornecedores"`.
 
@@ -347,7 +347,7 @@ Telefone: só os dígitos, 10 ou 11. E-mail: `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`. No 
 - Produz: controller com `listar`, `mostrar`, `cadastrar`, `editar` e `excluir`.
 - Produz em `apoio.js`: `produto(mudancas = {}): object`, com os dados do primeiro teste, sem `imagem`.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 ```js
 test('1º cenário: cadastra um produto novo', async () => {
@@ -439,11 +439,11 @@ test('exclui e depois responde 404', async () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `node --test testes/produto.test.js`. Esperado: falha, porque `apoio.js` ainda não tem `produto`.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 ```sql
 CREATE TABLE IF NOT EXISTS produtos (
@@ -461,11 +461,11 @@ CREATE TABLE IF NOT EXISTS produtos (
 
 Preço: `/^\d{1,9}(\.\d{1,2})?$/`. Quantidade: `/^\d{1,9}$/`. Data: formato `AAAA-MM-DD` e, convertida com `Date` em UTC, deve voltar ao mesmo texto, porque o JavaScript transforma 30 de fevereiro em março.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 9 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add src testes` e `git commit -m "feat: cadastro de produtos"`.
 
@@ -484,7 +484,7 @@ Preço: `/^\d{1,9}(\.\d{1,2})?$/`. Quantidade: `/^\d{1,9}$/`. Data: formato `AAA
 - A pasta é `process.env.PASTA_UPLOADS` ou `backend/uploads`, criada se faltar.
 - Produz em `apoio.js`: `formulario(campos, arquivo?: Buffer, nome = 'foto.png'): FormData`, `arquivosGuardados(): string[]` e `PNG: Buffer`, uma imagem PNG mínima. `limparBanco` passa a esvaziar também a pasta de imagens.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 ```js
 test('cadastra pelo formulário e publica a imagem', async () => {
@@ -538,21 +538,21 @@ test('excluir apaga a imagem, mesmo que o arquivo já tenha sumido', async () =>
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `node --test testes/imagem.test.js`. Esperado: falha com `Cannot find module '../src/imagens'`.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 Primeiros bytes: JPG `FF D8 FF`; PNG `89 50 4E 47`; WebP `RIFF` no início e `WEBP` a partir do byte 8. O arquivo só vai para o disco depois de todas as verificações, e a imagem antiga só é apagada depois de gravar a edição.
 
 `receber` entra só em `POST /produtos` e `PUT /produtos/:id`; pedidos em JSON passam direto. `aplicacao.js` publica a pasta em `/uploads`. No tratamento de erros, `LIMIT_FILE_SIZE` do Multer usa a mensagem do teste; os outros erros do Multer respondem 400 com `erros.imagem` igual a `Não foi possível ler a imagem enviada.`
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 6 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add src testes` e `git commit -m "feat: imagem do produto"`.
 
@@ -569,7 +569,7 @@ Primeiros bytes: JPG `FF D8 FF`; PNG `89 50 4E 47`; WebP `RIFF` no início e `WE
 - Usa: `texto`, `banco`, `pedir`, `limparBanco`, `fornecedor`, `produto`.
 - Produz: controller com `associar`, `desassociar`, `fornecedoresDoProduto` e `produtosDoFornecedor`. As duas consultas devolvem os registros completos, em ordem alfabética.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 Antes de cada teste, `limparBanco()` e o cadastro de um produto e um fornecedor, com os ids em `p` e `f`.
 
@@ -630,11 +630,11 @@ test('excluir um lado apaga a associação e preserva o outro', async () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `node --test testes/associacao.test.js`. Esperado: os 5 testes falham com status 404, porque os endereços não existem.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 ```sql
 CREATE TABLE IF NOT EXISTS produto_fornecedor (
@@ -646,11 +646,11 @@ CREATE TABLE IF NOT EXISTS produto_fornecedor (
 
 O `node:sqlite` já liga as chaves estrangeiras, então a exclusão em cascata funciona sem configuração.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 5 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add src testes` e `git commit -m "feat: associa fornecedores a produtos"`.
 
@@ -662,7 +662,7 @@ O `node:sqlite` já liga as chaves estrangeiras, então a exclusão em cascata f
 - Criar: `backend/postman/estoque.postman_collection.json`
 - Alterar: `README.md`
 
-- [ ] **Passo 1: Criar a coleção**
+- [x] **Passo 1: Criar a coleção**
 
 Formato v2.1, com as variáveis `url` (`http://localhost:3000`), `fornecedorId` e `produtoId`. Os 19 pedidos rodam na ordem, cada um conferindo o status e a mensagem do desenho. Os cadastros guardam o id para os seguintes, e a última pasta apaga o que foi criado.
 
@@ -673,18 +673,31 @@ Formato v2.1, com as variáveis `url` (`http://localhost:3000`), `fornecedorId` 
 | Associação | associar (201), repetir (409), fornecedores do produto, produtos do fornecedor, desassociar |
 | Limpeza | excluir produto, excluir fornecedor |
 
-- [ ] **Passo 2: Rodar a coleção duas vezes seguidas**
+- [x] **Passo 2: Rodar a coleção duas vezes seguidas**
 
 Com o servidor em outra porta e um banco temporário (`PORTA=3999` e `BANCO=<arquivo temporário>`): `npx --yes newman@6.2.3 run postman/estoque.postman_collection.json --env-var url=http://localhost:3999`. Esperado: 19 pedidos e nenhuma falha, nas duas vezes.
 
-- [ ] **Passo 3: Completar o `README.md`**
+- [x] **Passo 3: Completar o `README.md`**
 
 Depois das duas linhas da apostila: o que é o sistema; requisito (Node.js 24 ou mais novo); como instalar e rodar (`cd backend`, `npm install`, `npm start`); como testar (`npm test`); como importar a coleção no Postman; onde ficam os dados; e o link para `docs/desenho-backend.md`, com os endereços e as regras. Avisar que não há login e que a API é para uso local.
 
-- [ ] **Passo 4: Commit**
+- [x] **Passo 4: Commit**
 
 Na raiz: `git add README.md backend/postman` e `git commit -m "docs: coleção do Postman e instruções de uso"`.
 
-- [ ] **Passo 5: Conferir como quem baixa o projeto pela primeira vez**
+- [x] **Passo 5: Conferir como quem baixa o projeto pela primeira vez**
 
 Clonar o repositório numa pasta temporária e, no clone: `npm ci`, `npm test` e `npm start` com `PORTA=3998`. Esperado: todos os testes passam, `http://localhost:3998/` responde que a API está no ar, e o clone não contém a apostila, o vídeo, `dados/` nem `uploads/`. Encerrar o servidor e apagar a pasta temporária.
+
+---
+
+## Mudanças depois da revisão final
+
+O código difere deste plano em seis pontos, todos com teste:
+
+- a API escuta só em `127.0.0.1`, e o teste da porta ocupada usa o mesmo endereço;
+- o banco espera até 2 segundos quando outro programa o está usando;
+- se a gravação falhar, a imagem que acabou de ser guardada é apagada;
+- as listas são ordenadas em português no JavaScript, no lugar de `COLLATE NOCASE`, por causa dos acentos;
+- telefone com letras, como um ramal, é recusado;
+- formulário malformado responde 400, e não 500.

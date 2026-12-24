@@ -19,7 +19,7 @@ O projeto falha, mesmo funcionando, se o código for difícil de entender e adap
 
 ## Fora do escopo
 
-Login, entrada e saída de estoque e publicação na internet, porque a apostila não pede. Sem login, qualquer pessoa com acesso à API pode apagar os dados, então ela deve rodar só na máquina local.
+Login, entrada e saída de estoque e publicação na internet, porque a apostila não pede. Sem login, qualquer pessoa com acesso à API pode apagar os dados, então ela atende só ao próprio computador.
 
 ## Caminhos considerados
 
@@ -40,6 +40,8 @@ Login, entrada e saída de estoque e publicação na internet, porque a apostila
 | `/produtos/:id` | Mostra | | Edita | Exclui |
 | `/produtos/:id/fornecedores` | Fornecedores associados | Associa | | |
 | `/produtos/:id/fornecedores/:fornecedorId` | | | | Desassocia |
+
+As listas vêm em ordem alfabética.
 
 ## Respostas
 
@@ -76,7 +78,7 @@ As mensagens definidas pela apostila:
 
 - O CNPJ tem os dígitos verificadores conferidos. São aceitos o formato só com números e o que inclui letras, emitido desde julho de 2026.
 - CNPJ e telefone são guardados sem pontuação. Assim, o mesmo CNPJ digitado com e sem pontos conta como repetido.
-- O telefone tem DDD e 8 ou 9 dígitos, para aceitar fixo e celular.
+- O telefone tem DDD e 8 ou 9 dígitos, para aceitar fixo e celular. Com ramal, é recusado, para os dígitos não se misturarem.
 
 **Produto.** São obrigatórios `nome`, `descricao` e `categoria`.
 
@@ -100,6 +102,13 @@ As mensagens definidas pela apostila:
 - **Testes automáticos:** um para cada cenário da apostila, mais os das regras acima, com o executor de testes do próprio Node.js.
 - **Postman:** uma coleção pronta para importar, com todos os endereços.
 - **Fora do Git:** a apostila, o vídeo da aula, o banco e as imagens enviadas.
+
+## Limites conhecidos
+
+- A imagem de um produto pode ser trocada, mas não removida. É uma decisão a tomar antes da tela de edição.
+- A API aceita pedidos de qualquer site aberto no navegador do mesmo computador. Antes de usar com dados de uma empresa, na Fase 3, ela deve aceitar só o endereço do frontend.
+- No Windows, se outro programa já usa a porta 3000 em todas as redes, a API abre sem avisar do conflito. Abrir a própria API duas vezes continua dando o aviso.
+- Um texto com mais de 1 MB no formulário de produto é recusado com a mensagem de erro da imagem.
 
 ## Origem das decisões
 
