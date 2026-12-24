@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { abrir, guardar } from '../src/arquivos.js';
+import { abrir, apagar, guardar } from '../src/arquivos.js';
 import { conectar } from '../src/banco.js';
 import { abrirPagina, arquivosGuardados, consultar, formulario, iniciar, limparBanco, parar, pedir, PNG, produto } from './apoio.js';
+
+const GRANDE = Buffer.alloc(3 * 1024 * 1024, 7);
 
 before(iniciar);
 after(parar);
@@ -34,19 +36,33 @@ test('se o banco não gravar, a imagem nova não fica guardada e a atual continu
 });
 
 test('a imagem é lida do banco aos poucos, no ritmo de quem recebe', async () => {
+  const uso = usarBancoNaMemoria();
+  const leitor = abrir(guardar(GRANDE, 'png')).body.getReader();
+  await leitor.read();
+  assert.ok(uso.partes <= 2, `leu ${uso.partes} partes de uma vez`);
+});
+
+test('uma imagem excluída durante o envio não chega pela metade como se estivesse inteira', async () => {
+  usarBancoNaMemoria();
+  const imagem = guardar(GRANDE, 'png');
+  const resposta = abrir(imagem);
+  apagar(imagem);
+  await assert.rejects(resposta.arrayBuffer(), /excluída/);
+});
+
+// No lugar do banco da Cloudflare, para contar as leituras e mexer nele no meio de uma.
+function usarBancoNaMemoria() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('CREATE TABLE imagens (nome TEXT PRIMARY KEY, conteudo BLOB NOT NULL) STRICT');
-  let partes = 0;
+  const uso = { partes: 0 };
   conectar({
     sql: {
       exec(comando, ...valores) {
-        if (comando.includes('substr')) partes += 1;
+        if (comando.includes('substr')) uso.partes += 1;
         const linhas = sqlite.prepare(comando).all(...valores);
         return { toArray: () => linhas, one: () => linhas[0] };
       },
     },
   });
-  const leitor = abrir(guardar(Buffer.alloc(3 * 1024 * 1024, 7), 'png')).body.getReader();
-  await leitor.read();
-  assert.ok(partes <= 2, `leu ${partes} partes de uma vez`);
-});
+  return uso;
+}

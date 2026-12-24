@@ -27,8 +27,9 @@ export function abrir(caminho) {
   let inicio = 1; // o SQLite conta a partir de 1
   const partes = new ReadableStream({
     pull(controle) {
-      const { parte } = prepare('SELECT substr(conteudo, ?, ?) AS parte FROM imagens WHERE nome = ?').get(inicio, PARTE, nome);
-      controle.enqueue(new Uint8Array(parte));
+      const linha = prepare('SELECT substr(conteudo, ?, ?) AS parte FROM imagens WHERE nome = ?').get(inicio, PARTE, nome);
+      if (!linha) throw new Error('A imagem foi excluída enquanto era enviada.');
+      controle.enqueue(new Uint8Array(linha.parte));
       inicio += PARTE;
       if (inicio > imagem.tamanho) controle.close();
     },
