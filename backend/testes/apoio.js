@@ -39,7 +39,7 @@ async function pedir(metodo, caminho, corpo) {
 }
 
 function limparBanco() {
-  banco.exec('DELETE FROM fornecedores');
+  banco.exec('DELETE FROM fornecedores; DELETE FROM produtos;');
 }
 
 function fornecedor(mudancas = {}) {
@@ -54,4 +54,17 @@ function fornecedor(mudancas = {}) {
   };
 }
 
-module.exports = { iniciar, parar, pedir, limparBanco, fornecedor };
+function produto(mudancas = {}) {
+  return {
+    nome: 'Café torrado 500 g',
+    codigoBarras: '7891234567895',
+    descricao: 'Pacote de café torrado e moído',
+    preco: 19.9,
+    quantidade: 10,
+    categoria: 'Alimentos',
+    dataValidade: '2027-06-30',
+    ...mudancas,
+  };
+}
+
+module.exports = { iniciar, parar, pedir, limparBanco, fornecedor, produto };

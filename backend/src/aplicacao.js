@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const fornecedores = require('./controllers/fornecedorController');
+const produtos = require('./controllers/produtoController');
 
 const aplicacao = express();
 
@@ -16,6 +17,12 @@ aplicacao.get('/fornecedores/:id', fornecedores.mostrar);
 aplicacao.post('/fornecedores', fornecedores.cadastrar);
 aplicacao.put('/fornecedores/:id', fornecedores.editar);
 aplicacao.delete('/fornecedores/:id', fornecedores.excluir);
+
+aplicacao.get('/produtos', produtos.listar);
+aplicacao.get('/produtos/:id', produtos.mostrar);
+aplicacao.post('/produtos', produtos.cadastrar);
+aplicacao.put('/produtos/:id', produtos.editar);
+aplicacao.delete('/produtos/:id', produtos.excluir);
 
 aplicacao.use((req, res) => {
   res.status(404).json({ mensagem: 'Endereço não encontrado.' });

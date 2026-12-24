@@ -17,6 +17,18 @@ banco.exec(`
     email TEXT NOT NULL,
     contato TEXT NOT NULL
   ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS produtos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    codigoBarras TEXT UNIQUE,
+    descricao TEXT NOT NULL,
+    preco REAL,
+    quantidade INTEGER NOT NULL,
+    categoria TEXT NOT NULL,
+    dataValidade TEXT,
+    imagem TEXT
+  ) STRICT;
 `);
 
 module.exports = banco;
