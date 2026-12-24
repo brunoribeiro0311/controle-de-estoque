@@ -56,13 +56,15 @@ A página inicial é a lista de produtos.
 
 **Categoria.** Eletrônicos, Alimentos, Vestuário e Outro. Ao escolher Outro, aparece um campo para escrever a categoria.
 
-**Validade.** Usa o campo de data do navegador, que não mostra o texto de exemplo da apostila. Por isso, "Selecione a data de validade" aparece logo abaixo dele.
+**Validade.** Usa o campo de data do navegador, que não mostra o texto de exemplo da apostila. Por isso, "Selecione a data de validade" aparece logo abaixo dele. Uma data digitada pela metade é recusada, em vez de ser gravada como vazia.
 
 **Imagem.** Pode ser enviada, trocada e removida.
 
 **Exclusão.** Pede confirmação e avisa que as associações também serão apagadas. Desassociar não pede, porque basta associar de novo.
 
-**Associação.** A lista de escolha mostra todos os fornecedores, inclusive os já associados. Sem isso, o cenário da associação repetida não poderia acontecer.
+**Associação.** A lista de escolha mostra todos os fornecedores, inclusive os já associados. Sem isso, o cenário da associação repetida não poderia acontecer. O botão só funciona com um fornecedor escolhido.
+
+**Clique duplo.** Vale só o primeiro clique. Ao desassociar, a linha some e a de baixo sobe; sem essa regra, o segundo clique desassociaria também o fornecedor seguinte.
 
 ## Mudanças na API
 
@@ -75,6 +77,12 @@ A página inicial é a lista de produtos.
 - **Bibliotecas:** React e React Router, que cuida dos endereços das páginas. O visual usa CSS próprio.
 - **Endereço da API:** `http://localhost:3000`, definido num lugar só, em `frontend/src/api.js`.
 - **Testes automáticos:** abrem as telas num navegador simulado e usam a API de verdade, com um banco temporário. Por isso, precisam do backend instalado.
+
+## Limites conhecidos
+
+- Sair de um formulário descarta o que foi digitado, sem perguntar.
+- Se duas janelas editarem o mesmo cadastro, vale o que for salvo por último.
+- Em janelas estreitas, as tabelas rolam para o lado para mostrar os botões.
 
 ## Origem das decisões
 

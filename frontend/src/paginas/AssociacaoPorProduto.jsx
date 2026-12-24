@@ -29,7 +29,7 @@ function FornecedoresDoProduto({ produtoId }) {
 
   return (
     <>
-      <form onSubmit={aoAssociar}>
+      <form className="em-linha" onSubmit={aoAssociar}>
         <Escolha
           rotulo="Fornecedor"
           lista="/fornecedores"

@@ -28,8 +28,8 @@ export function Fornecedores() {
             <th scope="row">{fornecedor.nome}</th>
             <td>{formatarCnpj(fornecedor.cnpj)}</td>
             <td>{formatarTelefone(fornecedor.telefone)}</td>
-            <td>{fornecedor.email}</td>
-            <td>{fornecedor.contato}</td>
+            <td className="texto email">{fornecedor.email}</td>
+            <td className="texto">{fornecedor.contato}</td>
             <td className="acoes">
               <Link to={`/associacao/fornecedor/${fornecedor.id}`} aria-label={`Produtos de ${fornecedor.nome}`}>Produtos</Link>
               <Link to={`/fornecedores/${fornecedor.id}`} aria-label={`Editar ${fornecedor.nome}`}>Editar</Link>

@@ -37,6 +37,7 @@ test('a mensagem de sucesso não volta quando a página é recarregada', async (
   await preencher(user, DIGITADO);
   await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
   await screen.findByRole('status');
+  await waitFor(() => expect(JSON.stringify(window.history.state)).not.toContain('sucesso'));
   recarregar();
   expect(await screen.findByRole('row', { name: /Distribuidora Central/ })).toBeTruthy();
   expect(screen.queryByRole('status')).toBeNull();
@@ -60,7 +61,7 @@ test('3º cenário: mostra o erro junto de cada campo e leva o cursor ao primeir
     'Informe o nome da empresa.', 'Informe o CNPJ.', 'Informe o endereço.',
     'Informe o telefone.', 'Informe o e-mail.', 'Informe o contato principal.',
   ]);
-  expect(document.activeElement).toBe(screen.getByLabelText('Nome da Empresa'));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Nome da Empresa')));
 
   await preencher(user, { ...DIGITADO, CNPJ: '12345678000190', Telefone: '(61) 3333-4444 ramal 2', 'E-mail': 'ana@' });
   expect(erroDe('Nome da Empresa')).toBeUndefined();
@@ -68,7 +69,7 @@ test('3º cenário: mostra o erro junto de cada campo e leva o cursor ao primeir
   await waitFor(() => expect(erroDe('CNPJ')).toBe('CNPJ inválido.'));
   expect(erroDe('Telefone')).toBe('Telefone inválido. Informe DDD e número.');
   expect(erroDe('E-mail')).toBe('E-mail inválido.');
-  expect(document.activeElement).toBe(screen.getByLabelText('CNPJ'));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('CNPJ')));
   expect(await naApi('GET', '/fornecedores')).toEqual([]);
 });
 

@@ -26,8 +26,10 @@ export function FornecedorFormulario() {
   return (
     <>
       <Cabecalho titulo={editando ? 'Editar Fornecedor' : 'Cadastro de Fornecedor'} voltar="/fornecedores" />
+      {!campos && (falha ? <Mensagem tipo="erro">{falha}</Mensagem> : <p>Carregando...</p>)}
       {campos && (
         <form onSubmit={aoEnviar} noValidate>
+          <p className="ajuda">Os campos com * são obrigatórios.</p>
           <Campo rotulo="Nome da Empresa" placeholder="Insira o nome da empresa" required {...campo('nome')} />
           <CampoFormatado rotulo="CNPJ" placeholder="00.000.000/0000-00" formatar={formatarCnpj} required {...campo('cnpj')} />
           <Campo rotulo="Endereço" placeholder="Insira o endereço completo da empresa" required {...campo('endereco')} />
@@ -35,10 +37,9 @@ export function FornecedorFormulario() {
           <Campo rotulo="E-mail" placeholder="exemplo@fornecedor.com" required {...campo('email')} />
           <Campo rotulo="Contato Principal" placeholder="Nome do contato principal" required {...campo('contato')} />
           <button type="submit" disabled={enviando}>{editando ? 'Salvar' : 'Cadastrar'}</button>
+          <Mensagem tipo="erro">{falha}</Mensagem>
         </form>
       )}
-      {!campos && !falha && <p>Carregando...</p>}
-      <Mensagem tipo="erro">{falha}</Mensagem>
     </>
   );
 }

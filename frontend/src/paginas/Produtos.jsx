@@ -26,12 +26,16 @@ export function Produtos() {
         colunas={['Imagem', 'Nome', 'Código de Barras', 'Categoria', 'Quantidade', 'Preço', 'Validade', 'Ações']}
         linha={(produto) => (
           <>
-            <td>{produto.imagem && <img className="miniatura" src={enderecoDaImagem(produto.imagem)} alt="" />}</td>
+            <td>
+              {produto.imagem
+                ? <img className="miniatura" src={enderecoDaImagem(produto.imagem)} alt="" />
+                : <span className="miniatura" />}
+            </td>
             <th scope="row">{produto.nome}</th>
             <td>{produto.codigoBarras}</td>
-            <td>{produto.categoria}</td>
-            <td className="numero">{produto.quantidade}</td>
-            <td className="numero">{formatarPreco(produto.preco)}</td>
+            <td className="texto">{produto.categoria}</td>
+            <td>{produto.quantidade}</td>
+            <td>{formatarPreco(produto.preco)}</td>
             <td>{formatarData(produto.dataValidade)}</td>
             <td className="acoes">
               <Link to={`/associacao/produto/${produto.id}`} aria-label={`Fornecedores de ${produto.nome}`}>Fornecedores</Link>

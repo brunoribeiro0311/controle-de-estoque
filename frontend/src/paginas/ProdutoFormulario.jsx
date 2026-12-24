@@ -66,8 +66,10 @@ export function ProdutoFormulario() {
   return (
     <>
       <Cabecalho titulo={editando ? 'Editar Produto' : 'Cadastro de Produto'} voltar="/produtos" />
+      {!campos && (falha ? <Mensagem tipo="erro">{falha}</Mensagem> : <p>Carregando...</p>)}
       {campos && (
         <form onSubmit={aoEnviar} noValidate>
+          <p className="ajuda">Os campos com * são obrigatórios.</p>
           <Campo rotulo="Nome do Produto" placeholder="Insira o nome do produto" required {...campo('nome')} />
           <Campo rotulo="Código de Barras" placeholder="Insira o código de barras" {...campo('codigoBarras')} />
           <Campo
@@ -117,10 +119,9 @@ export function ProdutoFormulario() {
             </div>
           )}
           <button type="submit" disabled={enviando}>{editando ? 'Salvar' : 'Cadastrar'}</button>
+          <Mensagem tipo="erro">{falha}</Mensagem>
         </form>
       )}
-      {!campos && !falha && <p>Carregando...</p>}
-      <Mensagem tipo="erro">{falha}</Mensagem>
     </>
   );
 }

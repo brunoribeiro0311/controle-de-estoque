@@ -51,7 +51,9 @@ export function AssociacaoPorFornecedor() {
                 <th scope="row">{produto.nome}</th>
                 <td>{produto.codigoBarras}</td>
                 <td className="acoes">
-                  <Link to={`/associacao/produto/${produto.id}`} aria-label={`Fornecedores de ${produto.nome}`}>Fornecedores</Link>
+                  <Link to={`/associacao/produto/${produto.id}`} aria-label={`Fornecedores de ${produto.nome}`}>
+                    Fornecedores
+                  </Link>
                 </td>
               </>
             )}

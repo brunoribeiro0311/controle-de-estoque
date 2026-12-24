@@ -57,7 +57,7 @@ export function recarregar() {
 
 export async function preencher(user, valores) {
   for (const [rotulo, valor] of Object.entries(valores)) {
-    const campo = screen.getByLabelText(rotulo);
+    const campo = await screen.findByLabelText(rotulo);
     if (valor instanceof File) {
       await user.upload(campo, valor);
     } else if (campo.tagName === 'SELECT') {
