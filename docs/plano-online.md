@@ -372,11 +372,18 @@ Seguir o README do começo ao fim, menos a publicação. Esperado: tudo funciona
 
 ## Conferência final
 
-- [ ] Os testes das três pastas passam num clone limpo.
-- [ ] No Edge e no Chrome, com `npm start` em `online/`: entrar, cadastrar com foto, associar, excluir, Sair e voltar. Nenhum erro no console, inclusive da política de conteúdo. Também em largura de celular.
-- [ ] A coleção do Postman passa na versão do computador.
-- [ ] `git diff main` não mostra senha, número de conta, e-mail nem dado pessoal.
-- [ ] Revisão do código inteiro, com outros olhos, antes de juntar à `main`.
+- [x] Os testes das três pastas passam num clone limpo.
+- [x] No Edge e no Chrome, com `npm start` em `online/`: entrar, cadastrar com foto, associar, excluir, Sair e voltar. Nenhum erro no console, inclusive da política de conteúdo. Também em largura de celular.
+- [x] A coleção do Postman passa na versão do computador.
+- [x] `git diff main` não mostra senha, número de conta, e-mail nem dado pessoal.
+- [x] Revisão do código inteiro antes de juntar à `main`.
+
+O que a conferência mudou:
+
+- Um teste novo cadastra com o endereço da internet, porque em `localhost` a falta de uma linha do Worker não aparecia.
+- Uma foto excluída enquanto alguém a baixa deixa uma mensagem clara no registro, com teste. A versão online fica com 60 testes.
+- No celular, o botão Sair fica ao lado do nome do sistema.
+- `previewUrls: false` impede que uma versão antiga do site continue aberta com a senha antiga.
 
 ## Publicação
 

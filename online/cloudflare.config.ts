@@ -20,5 +20,7 @@ export default defineConfig({
     },
     exports: { Estoque: exports.durableObject({ storage: 'sqlite' }) },
     observability: { enabled: true },
+    // Um endereço para cada versão deixaria as antigas abertas, com a senha antiga.
+    previewUrls: false,
   },
 });
