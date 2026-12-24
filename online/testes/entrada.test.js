@@ -2,7 +2,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { abrirNaInternet, abrirPagina, cookieDe, entrar, formulario, iniciar, limparBanco, parar, pedir, PNG, produto, reiniciar, SENHA } from './apoio.js';
+import { abrirNaInternet, abrirPagina, cookieDe, entrar, formulario, fornecedor, iniciar, limparBanco, parar, pedir, PNG, produto, reiniciar, SENHA } from './apoio.js';
 
 before(iniciar);
 after(parar);
@@ -115,6 +115,16 @@ test('na internet, http passa para https', async () => {
   assert.equal(resposta.status, 301);
   assert.equal(resposta.headers.get('location'), 'https://estoque.exemplo.com.br/produtos?x=1');
   assert.equal((await abrirNaInternet('https://estoque.exemplo.com.br/produtos?x=1')).status, 401);
+});
+
+test('na internet, as telas usam a API', async () => {
+  const resposta = await abrirNaInternet('https://estoque.exemplo.com.br/api/fornecedores', {
+    dentro: true,
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://estoque.exemplo.com.br' },
+    body: JSON.stringify(fornecedor()),
+  });
+  assert.equal(resposta.status, 201);
 });
 
 test('as páginas saem protegidas', async () => {

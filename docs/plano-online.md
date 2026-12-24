@@ -263,6 +263,7 @@ Em `entrada.test.js`:
 - `Sair encerra a entrada no navegador`: `POST /sair` responde 303 para `/`, com o cookie vazio e `Max-Age=0`.
 - `outro site não usa a API nem envia a senha`: `Origin` `https://exemplo.com.br` ou `null` recebe 403; o do próprio site é aceito.
 - `na internet, http passa para https`: `http://estoque.exemplo.com.br/produtos?x=1` responde 301 para o mesmo endereço com `https`.
+- `na internet, as telas usam a API`: com o `Origin` do próprio site, em `https`, um cadastro responde 201. Em `localhost`, a API aceitaria o `Origin`, e a falha não apareceria.
 - `as páginas saem protegidas`: `Cache-Control: no-store`, `X-Robots-Tag: noindex` e `frame-ancestors 'none'` na política de conteúdo.
 
 Em `falhas.test.js`, cada um com seu servidor:
@@ -284,7 +285,7 @@ A ordem no Worker: `http` para `https` (menos em `localhost` e `127.0.0.1`), sen
 
 - [x] **Passo 4: Rodar e ver passar**
 
-`npm test`. Esperado: 57 passam.
+`npm test`. Esperado: 58 passam.
 
 - [x] **Passo 5: Commit**
 
@@ -339,7 +340,7 @@ O botão fica no cabeçalho, dentro de um formulário, para funcionar sem códig
 
 - [x] **Passo 4: Rodar e ver passar**
 
-Esperado: 47 em `frontend/` e 58 em `online/`.
+Esperado: 47 em `frontend/` e 59 em `online/`.
 
 - [x] **Passo 5: Commit**
 

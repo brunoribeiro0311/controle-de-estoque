@@ -30,8 +30,17 @@ export function pedir(metodo, caminho, corpo, cabecalhos) {
 }
 
 // Vai sem o cookie, a não ser com { dentro: true }.
-export function abrirPagina(caminho, { dentro, headers, ...opcoes } = {}) {
-  return fetch(endereco + caminho, { redirect: 'manual', headers: { ...(dentro && { cookie }), ...headers }, ...opcoes });
+export function abrirPagina(caminho, opcoes) {
+  return fetch(endereco + caminho, preparar(opcoes));
+}
+
+// Como se o site já estivesse na internet, neste endereço.
+export function abrirNaInternet(url, opcoes) {
+  return servidor.fetch(url, preparar(opcoes));
+}
+
+function preparar({ dentro, headers, ...opcoes } = {}) {
+  return { redirect: 'manual', headers: { ...(dentro && { cookie }), ...headers }, ...opcoes };
 }
 
 export function entrar(senha, caminho = '/', opcoes) {
@@ -40,11 +49,6 @@ export function entrar(senha, caminho = '/', opcoes) {
 
 export function cookieDe(resposta) {
   return resposta.headers.get('set-cookie')?.split(';')[0];
-}
-
-// Como se o site já estivesse na internet, neste endereço.
-export function abrirNaInternet(url) {
-  return servidor.fetch(url, { redirect: 'manual' });
 }
 
 export async function consultar(sql, ...valores) {
