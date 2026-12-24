@@ -43,6 +43,13 @@ Login, entrada e saída de estoque e publicação na internet, porque a apostila
 
 As listas vêm em ordem alfabética.
 
+## Como enviar os dados
+
+- **Fornecedor:** em JSON.
+- **Produto:** em JSON ou, para mandar a imagem junto, em formulário (`multipart/form-data`), com o arquivo no campo `imagem`.
+- **Associação:** em JSON, com o número do fornecedor: `{ "fornecedorId": 1 }`.
+- **Preço e data:** o preço usa ponto (`19.90`) e a data segue o formato `AAAA-MM-DD`. Se a pessoa digitar de outro jeito, a tela converte antes de enviar.
+
 ## Respostas
 
 Toda resposta de cadastro, edição, exclusão ou erro traz uma `mensagem`. Quando há campos inválidos, a resposta traz também `erros`, com o nome de cada campo e o que corrigir. É isso que permite à tela mostrar o erro ao lado do campo.
@@ -108,6 +115,9 @@ As mensagens definidas pela apostila:
 - A imagem de um produto pode ser trocada, mas não removida. É uma decisão a tomar antes da tela de edição.
 - A API aceita pedidos de qualquer site aberto no navegador do mesmo computador. Antes de usar com dados de uma empresa, na Fase 3, ela deve aceitar só o endereço do frontend.
 - No Windows, se outro programa já usa a porta 3000 em todas as redes, a API abre sem avisar do conflito. Abrir a própria API duas vezes continua dando o aviso.
+- O DDD não é conferido, só a quantidade de dígitos. Por isso, um 0800 também é aceito.
+- Um fornecedor enviado como formulário, e não em JSON, recebe a resposta de que todos os campos estão em branco.
+- Se outro programa estiver usando o arquivo da imagem, excluir o produto responde com erro 500, embora o cadastro já tenha sido excluído. A imagem fica na pasta.
 - Um texto com mais de 1 MB no formulário de produto é recusado com a mensagem de erro da imagem.
 
 ## Origem das decisões
