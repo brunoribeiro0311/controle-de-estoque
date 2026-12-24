@@ -40,6 +40,7 @@ async function pedir(metodo, caminho, corpo) {
 
 function limparBanco() {
   banco.exec('DELETE FROM fornecedores; DELETE FROM produtos;');
+  for (const nome of arquivosGuardados()) fs.rmSync(path.join(process.env.PASTA_UPLOADS, nome));
 }
 
 function fornecedor(mudancas = {}) {
@@ -67,4 +68,23 @@ function produto(mudancas = {}) {
   };
 }
 
-module.exports = { iniciar, parar, pedir, limparBanco, fornecedor, produto };
+// Imagem PNG de 1 x 1 ponto.
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+function formulario(campos, arquivo, nome = 'foto.png') {
+  const dados = new FormData();
+  for (const [campo, valor] of Object.entries(campos)) dados.append(campo, valor);
+  if (arquivo) dados.append('imagem', new Blob([arquivo]), nome);
+  return dados;
+}
+
+function arquivosGuardados() {
+  return fs.readdirSync(process.env.PASTA_UPLOADS);
+}
+
+module.exports = {
+  iniciar, parar, pedir, limparBanco, fornecedor, produto, formulario, arquivosGuardados, PNG,
+};

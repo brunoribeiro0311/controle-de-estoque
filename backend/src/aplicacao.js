@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const { MulterError } = require('multer');
+const imagens = require('./imagens');
 const fornecedores = require('./controllers/fornecedorController');
 const produtos = require('./controllers/produtoController');
 
@@ -7,6 +9,7 @@ const aplicacao = express();
 
 aplicacao.use(cors());
 aplicacao.use(express.json());
+aplicacao.use('/uploads', express.static(imagens.PASTA));
 
 aplicacao.get('/', (req, res) => {
   res.json({ mensagem: 'API de controle de estoque no ar.' });
@@ -20,8 +23,8 @@ aplicacao.delete('/fornecedores/:id', fornecedores.excluir);
 
 aplicacao.get('/produtos', produtos.listar);
 aplicacao.get('/produtos/:id', produtos.mostrar);
-aplicacao.post('/produtos', produtos.cadastrar);
-aplicacao.put('/produtos/:id', produtos.editar);
+aplicacao.post('/produtos', imagens.receber, produtos.cadastrar);
+aplicacao.put('/produtos/:id', imagens.receber, produtos.editar);
 aplicacao.delete('/produtos/:id', produtos.excluir);
 
 aplicacao.use((req, res) => {
@@ -30,6 +33,12 @@ aplicacao.use((req, res) => {
 
 // O Express reconhece o tratamento de erros pelos quatro parâmetros.
 aplicacao.use((erro, req, res, next) => {
+  if (erro instanceof MulterError) {
+    const imagem = erro.code === 'LIMIT_FILE_SIZE'
+      ? 'A imagem deve ter no máximo 5 MB.'
+      : 'Não foi possível ler a imagem enviada.';
+    return res.status(400).json({ mensagem: 'Verifique os campos informados.', erros: { imagem } });
+  }
   if (erro.status >= 400 && erro.status < 500) {
     return res.status(erro.status).json({ mensagem: 'Não foi possível ler os dados enviados.' });
   }

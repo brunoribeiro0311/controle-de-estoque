@@ -1,5 +1,13 @@
 const banco = require('../banco');
+const imagens = require('../imagens');
 const { validarProduto } = require('../regras/produto');
+
+function validarPedido(req) {
+  const { dados, erros } = validarProduto(req.body);
+  const tipo = req.file ? imagens.tipoDaImagem(req.file.buffer) : null;
+  if (req.file && !tipo) erros.imagem = 'A imagem deve ser JPG, PNG ou WebP.';
+  return { dados, erros, tipo };
+}
 
 function buscar(id) {
   return banco.prepare('SELECT * FROM produtos WHERE id = ?').get(id);
@@ -33,32 +41,35 @@ function mostrar(req, res) {
 }
 
 function cadastrar(req, res) {
-  const { dados, erros } = validarProduto(req.body);
+  const { dados, erros, tipo } = validarPedido(req);
   if (Object.keys(erros).length > 0) return responderInvalido(res, erros);
   if (codigoRepetido(dados.codigoBarras)) return responderRepetido(res);
 
+  const imagem = tipo ? imagens.guardar(req.file.buffer, tipo) : null;
   const produto = banco.prepare(`
-    INSERT INTO produtos (nome, codigoBarras, descricao, preco, quantidade, categoria, dataValidade)
-    VALUES (:nome, :codigoBarras, :descricao, :preco, :quantidade, :categoria, :dataValidade)
+    INSERT INTO produtos (nome, codigoBarras, descricao, preco, quantidade, categoria, dataValidade, imagem)
+    VALUES (:nome, :codigoBarras, :descricao, :preco, :quantidade, :categoria, :dataValidade, :imagem)
     RETURNING *
-  `).get(dados);
+  `).get({ ...dados, imagem });
   res.status(201).json({ mensagem: 'Produto cadastrado com sucesso!', produto });
 }
 
 function editar(req, res) {
   const atual = buscar(req.params.id);
   if (!atual) return responderNaoEncontrado(res);
-  const { dados, erros } = validarProduto(req.body);
+  const { dados, erros, tipo } = validarPedido(req);
   if (Object.keys(erros).length > 0) return responderInvalido(res, erros);
   if (codigoRepetido(dados.codigoBarras, atual.id)) return responderRepetido(res);
 
+  const imagem = tipo ? imagens.guardar(req.file.buffer, tipo) : atual.imagem;
   const produto = banco.prepare(`
     UPDATE produtos
     SET nome = :nome, codigoBarras = :codigoBarras, descricao = :descricao, preco = :preco,
-        quantidade = :quantidade, categoria = :categoria, dataValidade = :dataValidade
+        quantidade = :quantidade, categoria = :categoria, dataValidade = :dataValidade, imagem = :imagem
     WHERE id = :id
     RETURNING *
-  `).get({ ...dados, id: atual.id });
+  `).get({ ...dados, imagem, id: atual.id });
+  if (atual.imagem && atual.imagem !== imagem) imagens.apagar(atual.imagem);
   res.json({ mensagem: 'Produto atualizado com sucesso!', produto });
 }
 
@@ -66,6 +77,7 @@ function excluir(req, res) {
   const produto = buscar(req.params.id);
   if (!produto) return responderNaoEncontrado(res);
   banco.prepare('DELETE FROM produtos WHERE id = ?').run(produto.id);
+  if (produto.imagem) imagens.apagar(produto.imagem);
   res.json({ mensagem: 'Produto excluído com sucesso!' });
 }
 
