@@ -1,0 +1,22 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { DatabaseSync } = require('node:sqlite');
+
+const caminho = process.env.BANCO || path.join(__dirname, '..', 'dados', 'estoque.db');
+if (caminho !== ':memory:') fs.mkdirSync(path.dirname(caminho), { recursive: true });
+
+const banco = new DatabaseSync(caminho);
+
+banco.exec(`
+  CREATE TABLE IF NOT EXISTS fornecedores (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    cnpj TEXT NOT NULL UNIQUE,
+    endereco TEXT NOT NULL,
+    telefone TEXT NOT NULL,
+    email TEXT NOT NULL,
+    contato TEXT NOT NULL
+  ) STRICT;
+`);
+
+module.exports = banco;

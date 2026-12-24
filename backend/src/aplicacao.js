@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const fornecedores = require('./controllers/fornecedorController');
 
 const aplicacao = express();
 
@@ -9,6 +10,12 @@ aplicacao.use(express.json());
 aplicacao.get('/', (req, res) => {
   res.json({ mensagem: 'API de controle de estoque no ar.' });
 });
+
+aplicacao.get('/fornecedores', fornecedores.listar);
+aplicacao.get('/fornecedores/:id', fornecedores.mostrar);
+aplicacao.post('/fornecedores', fornecedores.cadastrar);
+aplicacao.put('/fornecedores/:id', fornecedores.editar);
+aplicacao.delete('/fornecedores/:id', fornecedores.excluir);
 
 aplicacao.use((req, res) => {
   res.status(404).json({ mensagem: 'Endereço não encontrado.' });

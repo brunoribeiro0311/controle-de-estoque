@@ -8,6 +8,7 @@ process.env.BANCO = ':memory:';
 process.env.PASTA_UPLOADS = fs.mkdtempSync(path.join(os.tmpdir(), 'estoque-'));
 
 const aplicacao = require('../src/aplicacao');
+const banco = require('../src/banco');
 
 let servidor;
 
@@ -37,4 +38,20 @@ async function pedir(metodo, caminho, corpo) {
   return { status: resposta.status, corpo: ehJson ? JSON.parse(conteudo) : null, cabecalhos: resposta.headers };
 }
 
-module.exports = { iniciar, parar, pedir };
+function limparBanco() {
+  banco.exec('DELETE FROM fornecedores');
+}
+
+function fornecedor(mudancas = {}) {
+  return {
+    nome: 'Distribuidora Central',
+    cnpj: '12.345.678/0001-95',
+    endereco: 'Rua das Flores, 100, Brasília - DF',
+    telefone: '(61) 3333-4444',
+    email: 'contato@exemplo.com.br',
+    contato: 'Ana Souza',
+    ...mudancas,
+  };
+}
+
+module.exports = { iniciar, parar, pedir, limparBanco, fornecedor };
