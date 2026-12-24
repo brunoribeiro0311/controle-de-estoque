@@ -18,6 +18,16 @@ function codigoRepetido(codigoBarras, idIgnorado = 0) {
   return Boolean(banco.prepare('SELECT id FROM produtos WHERE codigoBarras = ? AND id <> ?').get(codigoBarras, idIgnorado));
 }
 
+// Se o banco falhar, a imagem que acabou de ser guardada não pode ficar esquecida na pasta.
+function gravar(sql, valores, imagemNova) {
+  try {
+    return banco.prepare(sql).get(valores);
+  } catch (erro) {
+    if (imagemNova) imagens.apagar(imagemNova);
+    throw erro;
+  }
+}
+
 function responderNaoEncontrado(res) {
   res.status(404).json({ mensagem: 'Produto não encontrado.' });
 }
@@ -46,11 +56,11 @@ function cadastrar(req, res) {
   if (codigoRepetido(dados.codigoBarras)) return responderRepetido(res);
 
   const imagem = tipo ? imagens.guardar(req.file.buffer, tipo) : null;
-  const produto = banco.prepare(`
+  const produto = gravar(`
     INSERT INTO produtos (nome, codigoBarras, descricao, preco, quantidade, categoria, dataValidade, imagem)
     VALUES (:nome, :codigoBarras, :descricao, :preco, :quantidade, :categoria, :dataValidade, :imagem)
     RETURNING *
-  `).get({ ...dados, imagem });
+  `, { ...dados, imagem }, imagem);
   res.status(201).json({ mensagem: 'Produto cadastrado com sucesso!', produto });
 }
 
@@ -61,15 +71,15 @@ function editar(req, res) {
   if (Object.keys(erros).length > 0) return responderInvalido(res, erros);
   if (codigoRepetido(dados.codigoBarras, atual.id)) return responderRepetido(res);
 
-  const imagem = tipo ? imagens.guardar(req.file.buffer, tipo) : atual.imagem;
-  const produto = banco.prepare(`
+  const imagemNova = tipo ? imagens.guardar(req.file.buffer, tipo) : null;
+  const produto = gravar(`
     UPDATE produtos
     SET nome = :nome, codigoBarras = :codigoBarras, descricao = :descricao, preco = :preco,
         quantidade = :quantidade, categoria = :categoria, dataValidade = :dataValidade, imagem = :imagem
     WHERE id = :id
     RETURNING *
-  `).get({ ...dados, imagem, id: atual.id });
-  if (atual.imagem && atual.imagem !== imagem) imagens.apagar(atual.imagem);
+  `, { ...dados, imagem: imagemNova ?? atual.imagem, id: atual.id }, imagemNova);
+  if (imagemNova && atual.imagem) imagens.apagar(atual.imagem);
   res.json({ mensagem: 'Produto atualizado com sucesso!', produto });
 }
 
