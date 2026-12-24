@@ -8,7 +8,7 @@ let f;
 before(iniciar);
 after(parar);
 beforeEach(async () => {
-  limparBanco();
+  await limparBanco();
   p = (await pedir('POST', '/produtos', produto())).corpo.produto.id;
   f = (await pedir('POST', '/fornecedores', fornecedor())).corpo.fornecedor.id;
 });

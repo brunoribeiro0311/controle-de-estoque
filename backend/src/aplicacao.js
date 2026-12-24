@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { MulterError } = require('multer');
+const arquivos = require('./arquivos');
 const imagens = require('./imagens');
 const fornecedores = require('./controllers/fornecedorController');
 const produtos = require('./controllers/produtoController');
@@ -18,7 +19,7 @@ aplicacao.use((req, res, next) => {
 });
 aplicacao.use(cors({ origin: TELAS }));
 aplicacao.use(express.json());
-aplicacao.use('/uploads', express.static(imagens.PASTA));
+aplicacao.use('/uploads', arquivos.publicar);
 
 // Sem isto, o navegador pode mostrar uma lista antiga logo depois de um cadastro.
 aplicacao.use((req, res, next) => {

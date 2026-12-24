@@ -1,12 +1,6 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const { randomUUID } = require('node:crypto');
 const multer = require('multer');
 
-const PASTA = process.env.PASTA_UPLOADS || path.join(__dirname, '..', 'uploads');
-fs.mkdirSync(PASTA, { recursive: true });
-
-// A imagem fica em memória até o cadastro ser aceito; só então vai para a pasta.
+// A imagem fica em memória até o cadastro ser aceito; só então é guardada.
 const receberArquivo = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
@@ -28,14 +22,4 @@ function tipoDaImagem(buffer) {
   return null;
 }
 
-function guardar(buffer, tipo) {
-  const nome = `${randomUUID()}.${tipo}`;
-  fs.writeFileSync(path.join(PASTA, nome), buffer);
-  return `/uploads/${nome}`;
-}
-
-function apagar(caminho) {
-  fs.rmSync(path.join(PASTA, path.basename(caminho)), { force: true });
-}
-
-module.exports = { PASTA, receber, tipoDaImagem, guardar, apagar };
+module.exports = { receber, tipoDaImagem };

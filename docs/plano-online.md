@@ -62,25 +62,25 @@
 
 É uma reorganização: nenhum comportamento muda, e os testes que já existem são a prova.
 
-- [ ] **Passo 1: Rodar os testes antes de mexer**
+- [x] **Passo 1: Rodar os testes antes de mexer**
 
 Em `backend/`: `npm test`. Esperado: 49 passam.
 
-- [ ] **Passo 2: Separar o código**
+- [x] **Passo 2: Separar o código**
 
 `aplicacao.js` troca `express.static(imagens.PASTA)` por `arquivos.publicar`. O controller de produto chama `arquivos.guardar` e `arquivos.apagar`.
 
-- [ ] **Passo 3: Preparar os testes para as duas versões**
+- [x] **Passo 3: Preparar os testes para as duas versões**
 
 Consultar o banco pode demorar na versão online. Por isso, os testes usam `await limparBanco()` e `await arquivosGuardados()`.
 
 Vão de `imagem.test.js` para `pasta.test.js`, sem mudar, os dois testes que mexem direto na pasta e no banco do computador: `excluir apaga a imagem, mesmo que o arquivo já tenha sumido` e `se o banco não gravar, a imagem nova não fica na pasta e a atual continua`.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test` em `backend/`: 49 passam. `npm test` em `frontend/`: 45 passam.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add backend/src backend/testes` e `git commit -m "refactor: separa no backend o que guarda dados e imagens"`.
 
