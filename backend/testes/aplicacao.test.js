@@ -68,10 +68,22 @@ test('JSON malformado responde 400', async () => {
   assert.deepEqual(r.corpo, { mensagem: 'Não foi possível ler os dados enviados.' });
 });
 
-test('o frontend, em outra porta, pode chamar a API', async () => {
-  const r = await pedir('OPTIONS', '/');
-  assert.equal(r.cabecalhos.get('access-control-allow-origin'), '*');
-  assert.match(r.cabecalhos.get('access-control-allow-methods'), /PUT.*DELETE/);
+test('as telas, em outra porta deste computador, podem usar a API', async () => {
+  for (const origin of ['http://localhost:5173', 'http://127.0.0.1:4173']) {
+    const r = await pedir('OPTIONS', '/produtos', undefined, { origin, 'access-control-request-method': 'DELETE' });
+    assert.equal(r.status, 204);
+    assert.equal(r.cabecalhos.get('access-control-allow-origin'), origin);
+    assert.match(r.cabecalhos.get('access-control-allow-methods'), /PUT.*DELETE/);
+  }
+});
+
+test('outro site aberto no navegador não consegue usar a API', async () => {
+  for (const origin of ['https://exemplo.com.br', 'http://localhost.exemplo.com.br', 'null']) {
+    const r = await pedir('POST', '/fornecedores', fornecedor(), { 'content-type': 'application/json', origin });
+    assert.equal(r.status, 403, origin);
+    assert.deepEqual(r.corpo, { mensagem: 'Este site não pode usar a API.' });
+  }
+  assert.deepEqual((await pedir('GET', '/fornecedores')).corpo, []);
 });
 
 test('app.js não diz que está rodando quando a porta está ocupada', async () => {

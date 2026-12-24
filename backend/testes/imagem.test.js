@@ -90,3 +90,20 @@ test('se o banco não gravar, a imagem nova não fica na pasta e a atual continu
   assert.equal(console.error.mock.callCount(), 2);
   assert.deepEqual(arquivosGuardados(), [path.basename(imagem)]);
 });
+
+test('removerImagem tira a imagem do produto e apaga o arquivo', async () => {
+  const { id } = (await pedir('POST', '/produtos', formulario(produto(), PNG))).corpo.produto;
+  for (const corpo of [formulario({ ...produto(), removerImagem: true }), { ...produto(), removerImagem: true }]) {
+    await pedir('PUT', `/produtos/${id}`, formulario(produto(), PNG));
+    const r = await pedir('PUT', `/produtos/${id}`, corpo);
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo.produto.imagem, null);
+    assert.deepEqual(arquivosGuardados(), []);
+  }
+});
+
+test('com removerImagem e uma imagem nova, vale a nova', async () => {
+  const { id } = (await pedir('POST', '/produtos', formulario(produto(), PNG))).corpo.produto;
+  const { imagem } = (await pedir('PUT', `/produtos/${id}`, formulario({ ...produto(), removerImagem: true }, PNG))).corpo.produto;
+  assert.deepEqual(arquivosGuardados(), [path.basename(imagem)]);
+});

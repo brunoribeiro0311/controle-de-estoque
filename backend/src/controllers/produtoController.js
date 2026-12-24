@@ -73,14 +73,16 @@ function editar(req, res) {
   if (codigoRepetido(dados.codigoBarras, atual.id)) return responderRepetido(res);
 
   const imagemNova = tipo ? imagens.guardar(req.file.buffer, tipo) : null;
+  const remover = String(req.body.removerImagem) === 'true'; // no formulário, tudo chega como texto
+  const imagem = imagemNova ?? (remover ? null : atual.imagem);
   const produto = gravar(`
     UPDATE produtos
     SET nome = :nome, codigoBarras = :codigoBarras, descricao = :descricao, preco = :preco,
         quantidade = :quantidade, categoria = :categoria, dataValidade = :dataValidade, imagem = :imagem
     WHERE id = :id
     RETURNING *
-  `, { ...dados, imagem: imagemNova ?? atual.imagem, id: atual.id }, imagemNova);
-  if (imagemNova && atual.imagem) imagens.apagar(atual.imagem);
+  `, { ...dados, imagem, id: atual.id }, imagemNova);
+  if (atual.imagem && atual.imagem !== imagem) imagens.apagar(atual.imagem);
   res.json({ mensagem: 'Produto atualizado com sucesso!', produto });
 }
 

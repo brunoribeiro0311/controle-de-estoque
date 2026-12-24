@@ -8,7 +8,15 @@ const associacoes = require('./controllers/associacaoController');
 
 const aplicacao = express();
 
-aplicacao.use(cors());
+// Pelo navegador, só páginas deste computador, como as telas, usam a API. Só o cors não
+// basta: ele impede outro site de ler a resposta, mas não de enviar um formulário.
+const TELAS = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+aplicacao.use((req, res, next) => {
+  const { origin } = req.headers;
+  if (origin && !TELAS.test(origin)) return res.status(403).json({ mensagem: 'Este site não pode usar a API.' });
+  next();
+});
+aplicacao.use(cors({ origin: TELAS }));
 aplicacao.use(express.json());
 aplicacao.use('/uploads', express.static(imagens.PASTA));
 

@@ -4,7 +4,7 @@ Aprovado em 23/12/2026.
 
 ## O que é e para que serve
 
-É a API do sistema de controle de estoque do Projeto Integrador. Ela guarda fornecedores e produtos, associa uns aos outros e vai atender às três telas em React, que serão feitas depois.
+É a API do sistema de controle de estoque do Projeto Integrador. Ela guarda fornecedores e produtos, associa uns aos outros e atende às [telas em React](desenho-frontend.md).
 
 O backend serve para entregar a Fase 2 da disciplina, compor o portfólio no GitHub e ser o ponto de partida da Fase 3, quando o código será adaptado para uma empresa real.
 
@@ -19,7 +19,7 @@ O projeto falha, mesmo funcionando, se o código for difícil de entender e adap
 
 ## Fora do escopo
 
-Login, entrada e saída de estoque e publicação na internet, porque a apostila não pede. Sem login, qualquer pessoa com acesso à API pode apagar os dados, então ela atende só ao próprio computador.
+Login, entrada e saída de estoque e publicação na internet, porque a apostila não pede. Sem login, qualquer pessoa com acesso à API pode apagar os dados, então ela atende só ao próprio computador. Pelo navegador, ela recusa pedidos de outros sites.
 
 ## Caminhos considerados
 
@@ -47,6 +47,7 @@ As listas vêm em ordem alfabética.
 
 - **Fornecedor:** em JSON.
 - **Produto:** em JSON ou, para mandar a imagem junto, em formulário (`multipart/form-data`), com o arquivo no campo `imagem`.
+- **Imagem ao editar:** sem o campo `imagem`, a atual continua. Para tirá-la, envie `removerImagem` com o valor `true`. Se vier também uma imagem nova, vale a nova.
 - **Associação:** em JSON, com o número do fornecedor: `{ "fornecedorId": 1 }`.
 - **Preço e data:** o preço usa ponto (`19.90`) e a data segue o formato `AAAA-MM-DD`. Se a pessoa digitar de outro jeito, a tela converte antes de enviar.
 
@@ -66,6 +67,7 @@ Toda resposta de cadastro, edição, exclusão ou erro traz uma `mensagem`. Quan
 | Cadastrou ou associou | 201 |
 | Listou, mostrou, editou, excluiu ou desassociou | 200 |
 | Campo inválido ou em branco | 400 |
+| Pedido feito por outro site aberto no navegador | 403 |
 | Registro não encontrado | 404 |
 | CNPJ, código de barras ou associação repetidos | 409 |
 
@@ -112,8 +114,6 @@ As mensagens definidas pela apostila:
 
 ## Limites conhecidos
 
-- A imagem de um produto pode ser trocada, mas não removida. É uma decisão a tomar antes da tela de edição.
-- A API aceita pedidos de qualquer site aberto no navegador do mesmo computador. Antes de usar com dados de uma empresa, na Fase 3, ela deve aceitar só o endereço do frontend.
 - No Windows, se outro programa já usa a porta 3000 em todas as redes, a API abre sem avisar do conflito. Abrir a própria API duas vezes continua dando o aviso.
 - O DDD não é conferido, só a quantidade de dígitos. Por isso, um 0800 também é aceito.
 - Um fornecedor enviado como formulário, e não em JSON, recebe a resposta de que todos os campos estão em branco.
