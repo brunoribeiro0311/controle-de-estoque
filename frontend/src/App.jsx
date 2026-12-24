@@ -29,6 +29,11 @@ export default function App() {
           <NavLink to="/fornecedores">Fornecedores</NavLink>
           <NavLink to="/associacao">Associação</NavLink>
         </nav>
+        {import.meta.env.VITE_SAIR && ( // só na versão online, que pede senha
+          <form method="post" action={import.meta.env.VITE_SAIR}>
+            <button>Sair</button>
+          </form>
+        )}
       </header>
       <main onClickCapture={ignorarSegundoClique}>
         <Routes>

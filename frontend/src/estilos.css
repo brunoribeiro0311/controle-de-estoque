@@ -72,7 +72,20 @@ a {
   font-weight: 600;
 }
 
-.topo a:focus-visible {
+.topo form {
+  display: block;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.topo button {
+  padding: 5px 14px;
+  border-color: #fff;
+}
+
+.topo :focus-visible {
   outline-color: #fff;
 }
 

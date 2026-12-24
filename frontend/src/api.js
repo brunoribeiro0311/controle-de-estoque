@@ -1,4 +1,6 @@
+// A versão online troca estes dois valores no arquivo .env.online.
 const API = import.meta.env.VITE_API ?? 'http://localhost:3000';
+const DICA = import.meta.env.VITE_DICA ?? 'Confira se o backend está rodando e tente de novo.';
 
 // Além da mensagem, guarda o erro de cada campo: { cnpj: 'CNPJ inválido.' }.
 export class ErroDaApi extends Error {
@@ -23,7 +25,7 @@ async function pedir(metodo, caminho, dados) {
     resposta = await fetch(API + caminho, opcoes);
     corpo = await resposta.json();
   } catch {
-    throw new ErroDaApi('Não foi possível falar com a API. Confira se o backend está rodando e tente de novo.');
+    throw new ErroDaApi(`Não foi possível falar com a API. ${DICA}`);
   }
   if (!resposta.ok) throw new ErroDaApi(corpo.mensagem, corpo.erros);
   return corpo;

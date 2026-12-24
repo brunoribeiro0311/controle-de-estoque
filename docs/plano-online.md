@@ -302,7 +302,7 @@ A ordem no Worker: `http` para `https` (menos em `localhost` e `127.0.0.1`), sen
 **Interfaces:**
 - Produz: `VITE_API=/api`, `VITE_DICA=Confira a sua internet e tente de novo.` e `VITE_SAIR=/sair`. Sem eles, valem os da versão do computador, e não há botão Sair.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 Em `aplicacao.test.jsx`:
 
@@ -315,11 +315,13 @@ test('na versão online, o aviso de API fora do ar fala da internet', async () =
   await expect(buscar('/produtos')).rejects.toThrow('Não foi possível falar com a API. Confira a sua internet e tente de novo.');
 });
 
-test('o botão Sair só existe na versão online', () => {
+test('o botão Sair só existe na versão online', async () => {
   abrir('/produtos');
+  await screen.findByText('Nenhum produto cadastrado.');
   expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull();
   vi.stubEnv('VITE_SAIR', '/sair');
   recarregar();
+  await screen.findByText('Nenhum produto cadastrado.');
   const { form } = screen.getByRole('button', { name: 'Sair' });
   expect([form.method, form.getAttribute('action')]).toEqual(['post', '/sair']);
 });
@@ -327,19 +329,19 @@ test('o botão Sair só existe na versão online', () => {
 
 Em `entrada.test.js`: `as telas procuram a API no próprio site`: nenhum arquivo de `telas/assets` contém `localhost:3000`, e um deles contém `/api`.
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `npm test` em `frontend/` e em `online/`. Esperado: os três novos falham.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 O botão fica no cabeçalho, dentro de um formulário, para funcionar sem código extra.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 Esperado: 47 em `frontend/` e 58 em `online/`.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add frontend/.env.online frontend/src frontend/testes online/testes` e `git commit -m "feat: telas da versão online"`.
 

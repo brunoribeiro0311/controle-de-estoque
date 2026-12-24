@@ -1,5 +1,7 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { abrirNaInternet, abrirPagina, cookieDe, entrar, formulario, iniciar, limparBanco, parar, pedir, PNG, produto, reiniciar, SENHA } from './apoio.js';
 
 before(iniciar);
@@ -124,4 +126,11 @@ test('as páginas saem protegidas', async () => {
     assert.match(headers.get('strict-transport-security'), /^max-age=\d+$/);
     assert.match(headers.get('content-security-policy'), /default-src 'self';.*frame-ancestors 'none'/);
   }
+});
+
+test('as telas procuram a API no próprio site', () => {
+  const pasta = path.join(import.meta.dirname, '../telas/assets');
+  const codigo = fs.readdirSync(pasta).map((nome) => fs.readFileSync(path.join(pasta, nome), 'utf8')).join('\n');
+  assert.doesNotMatch(codigo, /localhost:3000/);
+  assert.match(codigo, /\/api\b/);
 });

@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { abrir, FORNECEDOR, irPeloHistorico, limparApi, naApi, preencher } from './apoio.jsx';
+import { abrir, FORNECEDOR, irPeloHistorico, limparApi, naApi, preencher, recarregar } from './apoio.jsx';
 
 const SEM_API = 'Não foi possível falar com a API. Confira se o backend está rodando e tente de novo.';
 
@@ -56,4 +56,23 @@ test('endereço desconhecido mostra um aviso e o caminho de volta', () => {
   abrir('/nao-existe');
   expect(screen.getByRole('heading', { name: 'Página não encontrada' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Voltar' }).getAttribute('href')).toBe('/produtos');
+});
+
+test('na versão online, o aviso de API fora do ar fala da internet', async () => {
+  vi.stubEnv('VITE_DICA', 'Confira a sua internet e tente de novo.');
+  vi.resetModules();
+  const { buscar } = await import('../src/api.js');
+  desligarApi();
+  await expect(buscar('/produtos')).rejects.toThrow('Não foi possível falar com a API. Confira a sua internet e tente de novo.');
+});
+
+test('o botão Sair só existe na versão online', async () => {
+  abrir('/produtos');
+  await screen.findByText('Nenhum produto cadastrado.');
+  expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull();
+  vi.stubEnv('VITE_SAIR', '/sair');
+  recarregar();
+  await screen.findByText('Nenhum produto cadastrado.');
+  const { form } = screen.getByRole('button', { name: 'Sair' });
+  expect([form.method, form.getAttribute('action')]).toEqual(['post', '/sair']);
 });
