@@ -114,7 +114,8 @@ test('app.js atende só ao próprio computador', async (t) => {
 test('espera quando outro programa ocupa o banco por um instante', async (t) => {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'estoque-banco-'));
   const porta = await abrirApp(t, { BANCO: path.join(pasta, 'estoque.db') });
-  const outroPrograma = new DatabaseSync(path.join(pasta, 'estoque.db'));
+  // Ele também espera: o COMMIT não acontece no instante em que a API tenta usar o banco.
+  const outroPrograma = new DatabaseSync(path.join(pasta, 'estoque.db'), { timeout: 2000 });
   t.after(() => {
     outroPrograma.close();
     fs.rmSync(pasta, { recursive: true, force: true });
