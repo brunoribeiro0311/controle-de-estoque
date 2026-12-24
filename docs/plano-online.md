@@ -211,7 +211,7 @@ Textos exatos:
 | Site sem senha definida | 503 | Falta definir a senha deste site. |
 | Durable Object fora do ar | 503 | O site está reiniciando. Espere um instante e tente de novo. |
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 Em `senha.test.js`, com o relógio simulado (`mock.timers`):
 
@@ -270,11 +270,11 @@ Em `falhas.test.js`, cada um com seu servidor:
 - `sem senha definida, nada abre`: com `SENHA` vazia, `/` e `/api/produtos` respondem 503.
 - `se a API cair, a resposta explica`: com um Durable Object que sempre falha, `/api/produtos` responde 503 em JSON, e a entrada, 503 na página da senha.
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `npm test`. Esperado: `senha.test.js` falha por não achar o módulo; os outros, por receberem 200 no lugar de 401.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 A comparação da senha e a da assinatura usam `timingSafeEqual` sobre o SHA-256 dos dois lados. A sessão é `<fim em milissegundos>.<HMAC-SHA256 do fim, com a senha como chave>`. O porteiro guarda os horários dos erros na memória do Durable Object.
 
@@ -282,11 +282,11 @@ A ordem no Worker: `http` para `https` (menos em `localhost` e `127.0.0.1`), sen
 
 `entrar.html` usa as cores de `frontend/src/estilos.css`, tem rótulo no campo, começa com o cursor nele e mostra o aviso com `role="alert"`, ligado ao campo.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: 57 passam.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add online/src online/testes` e `git commit -m "feat: versão online pede senha"`.
 

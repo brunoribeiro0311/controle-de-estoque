@@ -14,7 +14,7 @@ beforeEach(limparBanco);
 test('uma foto de 5 MB volta igual e fica guardada no navegador', async () => {
   const foto = Buffer.concat([PNG, randomBytes(5 * 1024 * 1024 - PNG.length)]);
   const { imagem } = (await pedir('POST', '/produtos', formulario(produto(), foto))).corpo.produto;
-  const resposta = await abrirPagina(`/api${imagem}`);
+  const resposta = await abrirPagina(`/api${imagem}`, { dentro: true });
   assert.equal(resposta.status, 200);
   assert.equal(resposta.headers.get('content-type'), 'image/png');
   assert.match(resposta.headers.get('cache-control'), /^private, max-age=\d+, immutable$/);

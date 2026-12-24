@@ -6,29 +6,49 @@ import { enviar } from '../../backend/testes/comum.js';
 
 export { fornecedor, produto, formulario, PNG } from '../../backend/testes/comum.js';
 
+export const SENHA = 'senha de teste';
+const OBJETO = ['Estoque', { name: 'estoque' }];
+
 const servidor = createTestServer({
-  workers: [{ projectDir: path.join(import.meta.dirname, '..'), envOverrides: { SENHA: bindings.text('senha de teste') } }],
+  workers: [{ projectDir: path.join(import.meta.dirname, '..'), envOverrides: { SENHA: bindings.text(SENHA) } }],
 });
 let endereco;
+let cookie;
 
 export async function iniciar() {
-  endereco = (await servidor.listen()).url;
+  endereco = (await servidor.listen()).url.origin;
+  cookie = cookieDe(await entrar(SENHA));
 }
 
 export function parar() {
   return servidor.close();
 }
 
+// Usa a API como quem já entrou.
 export function pedir(metodo, caminho, corpo, cabecalhos) {
-  return enviar(new URL(`/api${caminho}`, endereco), metodo, corpo, cabecalhos);
+  return enviar(`${endereco}/api${caminho}`, metodo, corpo, { cookie, ...cabecalhos });
 }
 
-export function abrirPagina(caminho, opcoes) {
-  return fetch(new URL(caminho, endereco), { redirect: 'manual', ...opcoes });
+// Vai sem o cookie, a não ser com { dentro: true }.
+export function abrirPagina(caminho, { dentro, headers, ...opcoes } = {}) {
+  return fetch(endereco + caminho, { redirect: 'manual', headers: { ...(dentro && { cookie }), ...headers }, ...opcoes });
+}
+
+export function entrar(senha, caminho = '/', opcoes) {
+  return abrirPagina(caminho, { method: 'POST', body: new URLSearchParams({ senha }), ...opcoes });
+}
+
+export function cookieDe(resposta) {
+  return resposta.headers.get('set-cookie')?.split(';')[0];
+}
+
+// Como se o site já estivesse na internet, neste endereço.
+export function abrirNaInternet(url) {
+  return servidor.fetch(url, { redirect: 'manual' });
 }
 
 export async function consultar(sql, ...valores) {
-  const banco = await servidor.getWorker().getDurableObjectStorage('Estoque', { name: 'estoque' });
+  const banco = await servidor.getWorker().getDurableObjectStorage(...OBJETO);
   return banco.exec(sql, ...valores);
 }
 
@@ -38,4 +58,9 @@ export async function limparBanco() {
 
 export async function arquivosGuardados() {
   return (await consultar('SELECT nome FROM imagens')).map(({ nome }) => nome);
+}
+
+// O que estava na memória se perde, como as senhas erradas; o que está no banco continua.
+export function reiniciar() {
+  return servidor.getWorker().evictDurableObject(...OBJETO);
 }
