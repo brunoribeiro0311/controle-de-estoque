@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { excluir } from './api.js';
+import { useAcao } from './useAcao.js';
 import { useBusca } from './useBusca.js';
 
 // O que as listas de produtos e de fornecedores têm em comum.
@@ -8,8 +9,8 @@ import { useBusca } from './useBusca.js';
 export function useLista(lista) {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { dados: itens, erro, recarregar } = useBusca(lista);
-  const [aviso, setAviso] = useState(state?.aviso ? { tipo: 'sucesso', texto: state.aviso } : null);
+  const busca = useBusca(lista);
+  const { aviso, executar } = useAcao(busca, state?.aviso && { tipo: 'sucesso', texto: state.aviso });
 
   // O formulário manda a mensagem de sucesso pelo histórico do navegador.
   // Depois de lida, ela sai de lá, para não voltar quando a página for recarregada.
@@ -17,18 +18,9 @@ export function useLista(lista) {
     if (state?.aviso) navigate('.', { replace: true, state: null });
   }, [state, navigate]);
 
-  async function aoExcluir(item, pergunta) {
-    if (!window.confirm(pergunta)) return;
-    try {
-      const { mensagem } = await excluir(`${lista}/${item.id}`);
-      setAviso({ tipo: 'sucesso', texto: mensagem });
-    } catch (falha) {
-      setAviso({ tipo: 'erro', texto: falha.message });
-    }
-    // Também quando falha: outra janela pode já ter excluído o item.
-    recarregar();
+  function aoExcluir(item, pergunta) {
+    if (window.confirm(pergunta)) executar(() => excluir(`${lista}/${item.id}`));
   }
 
-  // Com a API fora do ar, a exclusão e a lista falham juntas: basta um aviso.
-  return { itens, erro, aviso: aviso?.texto === erro ? null : aviso, aoExcluir };
+  return { itens: busca.dados, erro: busca.erro, aviso, aoExcluir };
 }

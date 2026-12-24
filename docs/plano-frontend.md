@@ -31,7 +31,8 @@
 4. Se a API cair no meio do preenchimento, o que foi digitado continua na tela (Tarefa 3).
 5. Ao trocar de produto na associação, os fornecedores do produto anterior não podem continuar na tela (Tarefa 5).
 6. O que foi digitado num cadastro não pode passar para outro, ao pular entre páginas pelo histórico do navegador (Tarefa 3).
-7. Uma data digitada pela metade não pode ser gravada como vazia: o navegador a esconde da página (Tarefa 4).
+7. O segundo clique de um clique duplo não pode atingir o que apareceu no lugar do botão, como a linha seguinte de uma lista (Tarefa 5).
+8. Uma data digitada pela metade não pode ser gravada como vazia: o navegador a esconde da página (Tarefa 4).
 
 ## Arquivos
 
@@ -41,8 +42,8 @@
 | `frontend/src/App.jsx` | Menu e endereços |
 | `frontend/src/api.js` | Conversa com a API |
 | `frontend/src/formatos.js` | CNPJ, telefone, preço e data |
-| `frontend/src/useBusca.js`, `useLista.js`, `useFormulario.js` | O que as páginas têm em comum |
-| `frontend/src/componentes/` | `Cabecalho`, `Campo`, `CampoFormatado`, `Mensagem` e `Tabela` |
+| `frontend/src/useBusca.js`, `useAcao.js`, `useLista.js`, `useFormulario.js` | O que as páginas têm em comum |
+| `frontend/src/componentes/` | Peças das páginas: campos, mensagens, tabela, listas de escolha |
 | `frontend/src/paginas/` | Uma página por arquivo |
 | `frontend/src/estilos.css` | Visual |
 | `frontend/testes/` | `preparo.js`, `apoio.jsx` e um arquivo de teste por assunto |
@@ -810,21 +811,22 @@ Na raiz: `git add frontend/src frontend/testes` e `git commit -m "feat: páginas
 ### Tarefa 5: Páginas de associação
 
 **Arquivos:**
-- Criar: `frontend/src/paginas/AssociacaoPorProduto.jsx`, `AssociacaoPorFornecedor.jsx` e `frontend/src/componentes/AbasDaAssociacao.jsx`
-- Alterar: `frontend/src/App.jsx` (endereços)
+- Criar: `frontend/src/useAcao.js`, `frontend/src/componentes/AbasDaAssociacao.jsx`, `Detalhes.jsx`, `Escolha.jsx`, `frontend/src/paginas/AssociacaoPorProduto.jsx` e `AssociacaoPorFornecedor.jsx`
+- Alterar: `frontend/src/App.jsx` (endereços e clique duplo) e `frontend/src/useLista.js` (passa a usar `useAcao`)
 - Testar: `frontend/testes/associacao.test.jsx`
 
 **Interfaces:**
 - Usa: `useBusca`, `cadastrar`, `excluir`, `enderecoDaImagem`, `Cabecalho`, `Campo`, `Mensagem` e `formatarCnpj`.
-- Produz: `/associacao/produto/:id?` e `/associacao/fornecedor/:id?`. `/associacao` leva à primeira.
+- Produz: `/associacao/produto/:id?` e `/associacao/fornecedor/:id?`. `/associacao` leva à primeira, e `/` leva a `/produtos`.
+- Produz: `useAcao(busca, avisoInicial?): { aviso, executando, executar(acao) }`. `busca` é o resultado de `useBusca`. Executa a ação, guarda a mensagem e recarrega a lista. É a parte que `useLista` e a associação têm em comum.
 
 - [ ] **Passo 1: Escrever os testes**
 
 ```jsx
 // frontend/testes/associacao.test.jsx
-import { screen, waitFor } from '@testing-library/react';
-import { beforeEach, expect, test } from 'vitest';
-import { abrir, erroDe, FORNECEDOR, limparApi, naApi, preencher, PRODUTO } from './apoio.jsx';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { abrir, FORNECEDOR, limparApi, naApi, preencher, PRODUTO } from './apoio.jsx';
 
 const CENTRAL = 'Distribuidora Central (12.345.678/0001-95)';
 let p;
@@ -885,10 +887,36 @@ test('3º cenário: desassocia um fornecedor', async () => {
   expect(await associadosNaApi()).toEqual([]);
 });
 
-test('sem escolher um fornecedor, o erro aparece junto do campo', async () => {
+test('só associa com um fornecedor escolhido, e dois cliques não viram erro', async () => {
   const user = abrir(`/associacao/produto/${p}`);
-  await user.click(await screen.findByRole('button', { name: 'Associar Fornecedor' }));
-  await waitFor(() => expect(erroDe('Fornecedor')).toBe('Selecione um fornecedor.'));
+  const botao = await screen.findByRole('button', { name: 'Associar Fornecedor' });
+  expect(botao.disabled).toBe(true);
+  await preencher(user, { Fornecedor: CENTRAL });
+  await user.dblClick(botao);
+  expect(await screen.findByRole('row', { name: /Distribuidora Central/ })).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toBe('Fornecedor associado com sucesso ao produto!');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(botao.disabled).toBe(true);
+});
+
+test('o segundo clique de um clique duplo não desassocia a linha seguinte', async () => {
+  const outro = (await naApi('POST', '/fornecedores', { ...FORNECEDOR, nome: 'Zeta', cnpj: '11222333000181' })).fornecedor.id;
+  for (const fornecedorId of [f, outro]) await naApi('POST', `/produtos/${p}/fornecedores`, { fornecedorId });
+  const user = abrir(`/associacao/produto/${p}`);
+  await user.click(await screen.findByRole('button', { name: 'Desassociar Distribuidora Central' }));
+  await waitFor(() => expect(screen.queryByRole('row', { name: /Distribuidora Central/ })).toBeNull());
+  // A linha de Zeta subiu para o lugar da primeira, e o segundo clique cai nela.
+  fireEvent.click(screen.getByRole('button', { name: 'Desassociar Zeta' }), { detail: 2 });
+  await new Promise((resolver) => { setTimeout(resolver, 200); });
+  expect(await associadosNaApi()).toEqual([outro]);
+});
+
+test('com a API desligada, avisa uma vez só', async () => {
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
+  abrir(`/associacao/produto/${p}`);
+  await screen.findByRole('alert');
+  await new Promise((resolver) => { setTimeout(resolver, 200); });
+  expect(screen.getAllByRole('alert')).toHaveLength(1);
 });
 
 test('ao trocar de produto, mostra só os fornecedores dele', async () => {
@@ -914,11 +942,15 @@ test('consulta os produtos de um fornecedor', async () => {
   expect(await screen.findByRole('region', { name: 'Detalhes do Produto' })).toBeTruthy();
 });
 
-test('sem fornecedores cadastrados, oferece o cadastro', async () => {
+test('sem nada cadastrado, oferece o cadastro', async () => {
   await naApi('DELETE', `/fornecedores/${f}`);
-  abrir(`/associacao/produto/${p}`);
+  const user = abrir(`/associacao/produto/${p}`);
   expect((await screen.findByRole('link', { name: 'Cadastrar fornecedor' })).getAttribute('href')).toBe('/fornecedores/novo');
   expect(screen.queryByRole('button', { name: 'Associar Fornecedor' })).toBeNull();
+  await naApi('DELETE', `/produtos/${p}`);
+  await user.click(screen.getByRole('link', { name: 'Por fornecedor' }));
+  await user.click(screen.getByRole('link', { name: 'Por produto' }));
+  expect((await screen.findByRole('link', { name: 'Cadastrar produto' })).getAttribute('href')).toBe('/produtos/novo');
 });
 
 test('produto que não existe mostra o motivo', async () => {
@@ -929,7 +961,7 @@ test('produto que não existe mostra o motivo', async () => {
 
 - [ ] **Passo 2: Rodar e ver falhar**
 
-`npm test`. Esperado: os 9 testes de associação falham, porque os endereços não existem.
+`npm test`. Esperado: os 11 testes de associação falham, porque os endereços não existem.
 
 - [ ] **Passo 3: Implementar**
 
@@ -937,9 +969,11 @@ O título das duas páginas é `Associação de Fornecedor a Produto`, e as abas
 
 As listas de escolha começam em `Selecione um produto` e `Selecione um fornecedor`. Cada opção traz também o código de barras ou o CNPJ, porque os nomes podem se repetir. A parte que associa usa o id do produto como `key`, para a escolha e a mensagem não passarem de um produto para outro.
 
+`Associar Fornecedor` só fica ativo com um fornecedor escolhido e sem outra ação em andamento. Em `App.jsx`, a área principal ignora cliques com `detail` maior que 1. Cliques feitos pelo teclado têm `detail` 0 e continuam valendo.
+
 - [ ] **Passo 4: Rodar e ver passar**
 
-`npm test`. Esperado: todos passam, 9 deles novos.
+`npm test`. Esperado: todos passam, 11 deles novos.
 
 - [ ] **Passo 5: Commit**
 
