@@ -1,4 +1,4 @@
-// A versão online troca estes dois valores no arquivo .env.online.
+// As versões publicadas trocam estes dois valores nos arquivos .env.online e .env.avaliacao.
 const API = import.meta.env.VITE_API ?? 'http://localhost:3000';
 const DICA = import.meta.env.VITE_DICA ?? 'Confira se o backend está rodando e tente de novo.';
 

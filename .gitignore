@@ -1,6 +1,7 @@
 # Material da faculdade: não publicar
 Apostila*.md
 *.mp4
+chamadas-insomnia.txt
 
 # Dependências do Node
 node_modules/

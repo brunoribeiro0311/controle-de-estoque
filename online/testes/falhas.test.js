@@ -1,22 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { createTestServer } from '@cloudflare/test-server';
 import { bindings } from 'cf/config';
 import { criarSessao } from '../src/senha.js';
-
-const SENHA = 'senha de teste';
-
-// Abre o projeto com mudanças que só estes testes usam.
-async function abrir(t, envOverrides, ...outros) {
-  const servidor = createTestServer({ workers: [{ projectDir: path.join(import.meta.dirname, '..'), envOverrides }, ...outros] });
-  t.after(() => servidor.close());
-  const { url } = await servidor.listen();
-  return (caminho, opcoes) => fetch(url.origin + caminho, opcoes);
-}
+import { abrirCom, SENHA } from './apoio.js';
 
 test('sem senha definida, nada abre', async (t) => {
-  const pedir = await abrir(t, { SENHA: bindings.text('') });
+  const pedir = await abrirCom(t, { SENHA: bindings.text('') });
   for (const caminho of ['/', '/api/produtos']) {
     const resposta = await pedir(caminho, { headers: { cookie: '__Host-sessao=x' } });
     assert.equal(resposta.status, 503, caminho);
@@ -33,7 +22,7 @@ test('se a API cair, a resposta explica', async (t) => {
     }
     export default {};
   `;
-  const pedir = await abrir(
+  const pedir = await abrirCom(
     t,
     { SENHA: bindings.text(SENHA), ESTOQUE: bindings.durableObject({ worker: 'quebrado', exportName: 'Estoque' }) },
     {

@@ -61,6 +61,8 @@ O mesmo sistema também funciona na internet, pelo computador ou pelo celular, n
 
 Publicar de novo atualiza o site e mantém os dados. Para trocar a senha, mude o `.env` e publique de novo: todos precisarão entrar outra vez.
 
+**Para mostrar o sistema sem pedir senha**, rode `npm run publicar:avaliacao`. Ele publica uma cópia separada, com endereço e dados próprios, e não mexe no site. Quem tiver o endereço dela pode mudar e excluir tudo: use só dados de exemplo.
+
 ## Como testar
 
 Os testes automáticos usam um banco temporário e não mexem nos seus dados. Rode `npm install` nas três pastas antes: os das telas usam a API de verdade, e os da versão online, as telas e a API.

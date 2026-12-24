@@ -29,15 +29,19 @@ function responder(pedido, env) {
     url.protocol = 'https:';
     return Response.redirect(url, 301);
   }
-  if (!env.SENHA) return pedirSenha(503, 'Falta definir a senha deste site.');
+  const aberta = env.ABERTA === 'sim'; // a cópia de avaliação, que não pede senha
+  if (!env.SENHA && !aberta) return pedirSenha(503, 'Falta definir a senha deste site.');
 
   const origem = pedido.headers.get('Origin');
   if (origem && origem !== url.origin) return recusar(403, 'Este site não pode usar a API.');
 
-  const entrou = sessaoValida(lerSessao(pedido), env.SENHA);
+  const entrou = aberta || sessaoValida(lerSessao(pedido), env.SENHA);
   if (url.pathname.startsWith('/api/')) {
     if (entrou) return chamarApi(pedido, url, env);
     return recusar(401, 'Sua entrada terminou. Entre de novo em outra aba e repita, ou recarregue esta página.');
+  }
+  if (aberta && !['GET', 'HEAD'].includes(pedido.method)) {
+    return recusar(404, 'Endereço não encontrado. Os serviços começam com /api.');
   }
   if (pedido.method === 'POST') {
     return url.pathname === '/sair' ? irPara(new URL('/', url), '', 0) : entrar(pedido, env);

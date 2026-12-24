@@ -56,6 +56,15 @@ O **Worker** recebe todos os pedidos e repassa à API o que começa com `/api`. 
 
 O código das telas sai sem senha, porque já é público no GitHub. Os dados e as imagens, não.
 
+## Cópia para a avaliação
+
+O professor precisa chamar os serviços pelo Insomnia, sem autenticação. Para isso existe uma segunda publicação, `estoque-avaliacao`: o mesmo código, sem senha, com endereço e dados próprios. O site com senha não muda.
+
+- Quem a publica é o comando `npm run publicar:avaliacao`. Só ele dispensa a senha: se ela faltar no site, o site continua fechado.
+- Quem tiver o endereço pode mudar e excluir tudo. Por isso, ela só guarda dados de exemplo, e o endereço completo não aparece neste repositório.
+- As telas são as mesmas, sem o botão Sair. O que muda nelas fica em `frontend/.env.avaliacao`.
+- Depois da nota, ela pode ser apagada na Cloudflare, sem afetar o site.
+
 ## Imagens
 
 Valem as mesmas regras: JPG, PNG ou WebP de até 5 MB. Elas ficam no banco, junto dos produtos. Cada uma é enviada em partes, no ritmo de quem recebe, porque várias fotos grandes ao mesmo tempo não caberiam na memória.
@@ -65,15 +74,15 @@ Valem as mesmas regras: JPG, PNG ou WebP de até 5 MB. Elas ficam no banco, junt
 - **Ferramentas:** `cf`, o programa oficial da Cloudflare, e o Vite, que já monta as telas.
 - **Entrada:** um cookie com o horário em que ela termina e uma assinatura feita com a senha. Quem não sabe a senha não consegue fabricar um.
 - **Conta certa:** `online/.env` guarda o número da conta da Cloudflare. Se o login do computador for de outra conta, a publicação falha.
-- **Testes:** os de produto, fornecedor, associação e imagem são os mesmos arquivos do backend, rodados no motor da Cloudflare. A senha e as fotos grandes têm testes próprios.
+- **Testes:** os de produto, fornecedor, associação e imagem são os mesmos arquivos do backend, rodados no motor da Cloudflare. A senha, a cópia para a avaliação e as fotos grandes têm testes próprios.
 
 ## Limites conhecidos
 
-- O plano gratuito aceita 100 mil pedidos por dia e 5 GB de dados. Se o limite do dia acabar, o site para até as 21h de Brasília, sem cobrança.
+- O plano gratuito aceita 100 mil pedidos por dia e 5 GB de dados. O site e a cópia para a avaliação dividem esses limites. Se o do dia acabar, os dois param até as 21h de Brasília, sem cobrança.
 - Quem descobrir a senha pode ver, mudar e excluir tudo. Por isso, ela deve ser longa.
 - Alguém pode errar a senha de propósito, sem parar, para impedir novas entradas.
 - As fotos não são reduzidas. Numa rede lenta, uma lista com muitas fotos grandes demora a aparecer.
 
 ## Origem das decisões
 
-A apostila não pede a publicação na internet. Foram decisões deste projeto: a hospedagem, a senha única, as 12 horas de duração e o limite de senhas erradas.
+A apostila não pede a publicação na internet, mas a entrega do backend pede: os serviços na nuvem, sem autenticação. Daí vem a cópia para a avaliação. O resto foram decisões deste projeto: a hospedagem, a senha única, as 12 horas de duração e o limite de senhas erradas.

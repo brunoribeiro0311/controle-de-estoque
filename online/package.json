@@ -9,7 +9,8 @@
     "montar": "npm run telas && cf build",
     "start": "npm run montar && vite preview --open",
     "test": "npm run montar && node --import ./testes/usar-online.js --test \"testes/*.test.js\" \"../backend/testes/{fornecedor,produto,associacao,imagem}.test.js\"",
-    "publicar": "npm run telas && cf deploy --secrets-file .env"
+    "publicar": "npm run telas && cf deploy --secrets-file .env",
+    "publicar:avaliacao": "npm run telas -- --mode avaliacao && cf deploy --mode avaliacao"
   },
   "engines": {
     "node": ">=24"
