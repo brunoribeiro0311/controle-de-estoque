@@ -60,7 +60,7 @@
 - Produz: pedido com o cabeçalho `Origin` diferente de `http://localhost` ou `http://127.0.0.1`, em qualquer porta, responde 403 com `{ mensagem: 'Este site não pode usar a API.' }`. Pedido sem `Origin`, como o do Postman, continua aceito.
 - Produz: `PUT /produtos/:id` aceita `removerImagem`, `true` no JSON ou `'true'` no formulário.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 Em `aplicacao.test.js`, no lugar do teste `o frontend, em outra porta, pode chamar a API`:
 
@@ -111,11 +111,11 @@ test('com removerImagem e uma imagem nova, vale a nova', async () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 Em `backend/`: `npm test`. Esperado: os 2 testes de origem falham (`*` no lugar da origem; 201 no lugar de 403), o de `removerImagem` falha porque a imagem continua e o do navegador falha porque o cabeçalho não existe. O último já passa.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 A verificação de origem vem antes de tudo, inclusive do `cors`, que passa a usar a mesma expressão: `/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/`. Só o `cors` não basta: ele impede outro site de ler a resposta, mas um envio de formulário ainda seria gravado.
 
@@ -123,11 +123,11 @@ Depois de `/uploads`, toda resposta leva `Cache-Control: no-store`. Sem esse cab
 
 Em `docs/desenho-backend.md`, tirar de "Limites conhecidos" os itens da imagem e dos outros sites, e explicar `removerImagem` em "Como enviar os dados".
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: 49 testes passam.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 Na raiz: `git add backend/src backend/testes docs/desenho-backend.md` e `git commit -m "feat: API aceita só as telas e permite remover a imagem"`.
 
@@ -144,11 +144,11 @@ Na raiz: `git add backend/src backend/testes docs/desenho-backend.md` e `git com
 - Produz: `formatarCnpj(texto)`, `formatarTelefone(texto)`, `numeroParaApi(texto)`, `precoParaTela(numero | null)`, `formatarPreco(numero | null)` e `formatarData('AAAA-MM-DD' | null)`. Todas devolvem texto.
 - Comandos: `npm start` (`vite --open`), `npm run build` (`vite build`) e `npm test` (`vitest run`).
 
-- [ ] **Passo 1: Criar o projeto e instalar**
+- [x] **Passo 1: Criar o projeto e instalar**
 
 `package.json` com `"type": "module"`, `"private": true` e `engines.node` igual a `>=24`. `index.html` com `lang="pt-BR"` e título `Controle de Estoque`.
 
-- [ ] **Passo 2: Escrever os testes**
+- [x] **Passo 2: Escrever os testes**
 
 ```js
 // frontend/testes/formatos.test.js
@@ -204,19 +204,19 @@ test('preço e data aparecem no formato brasileiro', () => {
 });
 ```
 
-- [ ] **Passo 3: Rodar e ver falhar**
+- [x] **Passo 3: Rodar e ver falhar**
 
 `npm test`. Esperado: falha, porque `src/formatos.js` não existe.
 
-- [ ] **Passo 4: Implementar**
+- [x] **Passo 4: Implementar**
 
 Uma função interna preenche a máscara e só escreve um separador quando há caractere depois dele. Um número só é convertido quando está no formato brasileiro, `/^\d+(,\d+)?$|^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/`; o resto vai como foi digitado.
 
-- [ ] **Passo 5: Rodar e ver passar**
+- [x] **Passo 5: Rodar e ver passar**
 
 `npm test`. Esperado: 5 testes passam.
 
-- [ ] **Passo 6: Commit**
+- [x] **Passo 6: Commit**
 
 Na raiz: `git add .gitignore frontend/package.json frontend/package-lock.json frontend/vite.config.js frontend/index.html frontend/public frontend/src frontend/testes` e `git commit -m "feat: inicia o frontend e os formatos brasileiros"`.
 
@@ -237,7 +237,7 @@ Na raiz: `git add .gitignore frontend/package.json frontend/package-lock.json fr
 - Produz: `useFormulario({ lista, vazio, paraTela, paraApi }): { editando, campos, erros, falha, enviando, campo(nome), mudar(nome, valor), aoEnviar }`. `campos` é `null` enquanto o cadastro a editar não chega. `campo(nome)` devolve `{ name, value, erro, aoMudar }`, prontos para o `<Campo>`. `paraApi(campos, formulario)` recebe também o elemento `<form>`.
 - Produz: `<Cabecalho titulo voltar? />`, `<Campo rotulo erro? ajuda? controle? aoMudar ... />`, `<CampoFormatado formatar value aoMudar ... />`, `<Mensagem tipo?>` e `<Tabela itens erro vazio colunas linha />`. `aoMudar` recebe o texto novo. Mensagem de sucesso usa `role="status"`; de erro, `role="alert"`. A `Tabela` mostra a lista ou, no lugar dela, o erro, o texto `vazio` ou `Carregando...`.
 
-- [ ] **Passo 1: Escrever o preparo e os testes**
+- [x] **Passo 1: Escrever o preparo e os testes**
 
 ```js
 // frontend/testes/preparo.js
@@ -590,11 +590,11 @@ test('endereço desconhecido mostra um aviso e o caminho de volta', () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `npm test`. Esperado: `fornecedor.test.jsx` e `aplicacao.test.jsx` falham porque `src/App.jsx` não existe; os formatos continuam passando.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 Textos do formulário, na ordem:
 
@@ -615,11 +615,11 @@ Textos do formulário, na ordem:
 - Cada formulário usa o endereço da página como `key`, para não herdar o que foi digitado em outro.
 - Quando a exclusão falha, a lista também é recarregada: outra janela pode já ter excluído o item.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 16 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 Na raiz: `git add frontend/vite.config.js frontend/src frontend/testes` e `git commit -m "feat: páginas de fornecedor"`.
 
@@ -636,7 +636,7 @@ Na raiz: `git add frontend/vite.config.js frontend/src frontend/testes` e `git c
 - Usa: tudo o que a Tarefa 3 produz, `formatarPreco`, `formatarData`, `numeroParaApi` e `precoParaTela`.
 - Produz: `/produtos`, `/produtos/novo` e `/produtos/:id`. O formulário sempre envia `FormData`.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 ```jsx
 // frontend/testes/produto.test.jsx
@@ -805,11 +805,11 @@ test('a exclusão cita o produto na pergunta', async () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `npm test`. Esperado: os 11 testes de produto falham, porque `/produtos` ainda mostra "Página não encontrada".
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 Textos do formulário, na ordem:
 
@@ -831,11 +831,11 @@ Ao editar um produto com imagem, a miniatura aparece com a caixa `Remover a imag
 
 Se `formulario.elements.dataValidade.validity.badInput` for verdadeiro, a tela envia `incompleta` como data. A API recusa, e o aviso aparece junto do campo.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 11 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 Na raiz: `git add frontend/src frontend/testes` e `git commit -m "feat: páginas de produto"`.
 
@@ -853,7 +853,7 @@ Na raiz: `git add frontend/src frontend/testes` e `git commit -m "feat: páginas
 - Produz: `/associacao/produto/:id?` e `/associacao/fornecedor/:id?`. `/associacao` leva à primeira, e `/` leva a `/produtos`.
 - Produz: `useAcao(busca, avisoInicial?): { aviso, executando, executar(acao) }`. `busca` é o resultado de `useBusca`. Executa a ação, guarda a mensagem e recarrega a lista. É a parte que `useLista` e a associação têm em comum.
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 ```jsx
 // frontend/testes/associacao.test.jsx
@@ -1015,11 +1015,11 @@ test('produto que não existe mostra o motivo', async () => {
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 `npm test`. Esperado: os 13 testes de associação falham, porque os endereços não existem.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 O título das duas páginas é `Associação de Fornecedor a Produto`, e as abas são `Por produto` e `Por fornecedor`. Os dados do produto ficam numa região chamada `Detalhes do Produto`, com `Nome do Produto`, `Código de Barras`, `Descrição` e a miniatura. A lista se chama `Fornecedores Associados` e tem as colunas `Nome do Fornecedor` e `CNPJ`. O botão mostra `Desassociar`.
 
@@ -1027,11 +1027,11 @@ As listas de escolha começam em `Selecione um produto` e `Selecione um forneced
 
 `Associar Fornecedor` só fica ativo com um fornecedor escolhido e sem outra ação em andamento. Em `App.jsx`, a área principal ignora cliques com `detail` maior que 1. Cliques feitos pelo teclado têm `detail` 0 e continuam valendo.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: todos passam, 13 deles novos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 Na raiz: `git add frontend/src frontend/testes` e `git commit -m "feat: páginas de associação"`.
 
@@ -1043,26 +1043,32 @@ Na raiz: `git add frontend/src frontend/testes` e `git commit -m "feat: páginas
 - Criar: `frontend/src/estilos.css`, `docs/imagens/produtos.png`, `docs/imagens/associacao.png`
 - Alterar: `README.md`
 
-- [ ] **Passo 1: Escrever o CSS**
+- [x] **Passo 1: Escrever o CSS**
 
 Fundo claro, uma cor de destaque, fonte do sistema. Contraste de texto de pelo menos 4,5 para 1. Foco do teclado sempre visível. Em janela estreita, a tabela rola para o lado e o resto da página não.
 
-- [ ] **Passo 2: Conferir no navegador de verdade**
+- [x] **Passo 2: Conferir no navegador de verdade**
 
 Com a API em banco temporário e o Vite, percorrer os nove cenários no Edge, em 1280 e em 400 pontos de largura. Esperado: nenhum erro no console, nenhuma rolagem lateral da página e as mensagens exatas. Olhar cada tela e corrigir o que estiver ruim.
 
-- [ ] **Passo 3: Conferir a versão final**
+- [x] **Passo 3: Conferir a versão final**
 
 `npm run build`. Esperado: termina sem erro nem aviso.
 
-- [ ] **Passo 4: Atualizar o `README.md`**
+- [x] **Passo 4: Atualizar o `README.md`**
 
 O que o sistema faz, com as duas imagens; como rodar a API e as telas em dois terminais; como testar cada parte; o que fazer se as telas avisarem que não falam com a API; links para os dois desenhos.
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 Na raiz: `git add README.md docs/imagens frontend/src` e `git commit -m "feat: visual das telas e instruções de uso"`.
 
-- [ ] **Passo 6: Conferir como quem baixa o projeto pela primeira vez**
+- [x] **Passo 6: Conferir como quem baixa o projeto pela primeira vez**
 
 Clonar numa pasta temporária e seguir o README à risca. Esperado: os testes das duas partes passam, as telas abrem e mostram os dados da API, e o clone não contém a apostila, o vídeo, `dados/`, `uploads/` nem `dist/`.
+
+---
+
+## Mudanças depois da revisão final
+
+As mudanças feitas nas telas durante a construção e a revisão já estão no texto acima. No backend, a revisão encontrou um teste instável: o do banco ocupado por outro programa falhava em cerca de uma a cada três execuções. O programa simulado desistia na primeira tentativa; agora ele espera a vez, como a API.
