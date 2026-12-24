@@ -89,6 +89,13 @@ a {
   outline-color: #fff;
 }
 
+/* No celular, o botão Sair fica ao lado do nome, e o menu, na linha de baixo. */
+@media (max-width: 640px) {
+  .topo nav {
+    order: 1;
+  }
+}
+
 /* Página */
 
 main {
