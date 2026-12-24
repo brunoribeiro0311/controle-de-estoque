@@ -11,3 +11,8 @@ backend/uploads/
 
 # Versão final das telas, criada pelo "npm run build"
 frontend/dist/
+
+# Versão online: a senha e o que é montado
+online/.env
+online/.cloudflare/
+online/telas/

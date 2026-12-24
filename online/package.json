@@ -1,0 +1,23 @@
+{
+  "name": "estoque-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Versão online do controle de estoque do Projeto Integrador, na Cloudflare",
+  "type": "module",
+  "scripts": {
+    "telas": "npm --prefix ../frontend run build -- --mode online --outDir ../online/telas --emptyOutDir",
+    "montar": "npm run telas && cf build",
+    "start": "npm run montar && vite preview --open",
+    "test": "npm run montar && node --import ./testes/usar-online.js --test \"testes/*.test.js\" \"../backend/testes/{fornecedor,produto,associacao,imagem}.test.js\"",
+    "publicar": "npm run telas && cf deploy --secrets-file .env"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@cloudflare/test-server": "^0.3.2",
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.4.0",
+    "vite": "^8.4.6"
+  }
+}

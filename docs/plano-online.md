@@ -113,7 +113,7 @@ Os comandos de `package.json`:
 }
 ```
 
-- [ ] **Passo 1: Escrever os testes**
+- [x] **Passo 1: Escrever os testes**
 
 `usar-online.js` registra, com `registerHooks`, a troca do `./apoio` pedido pelos testes do backend pelo desta pasta.
 
@@ -161,11 +161,11 @@ test('a imagem é lida do banco aos poucos, no ritmo de quem recebe', async () =
 });
 ```
 
-- [ ] **Passo 2: Rodar e ver falhar**
+- [x] **Passo 2: Rodar e ver falhar**
 
 Em `online/`: `npm install` e `npm test`. Esperado: a montagem falha, porque o Worker ainda não existe.
 
-- [ ] **Passo 3: Implementar**
+- [x] **Passo 3: Implementar**
 
 Em `cloudflare.config.ts`: nome `controle-de-estoque`, `compatibilityDate: '2026-12-17'`, `assets` com `notFoundHandling: 'single-page-application'` e `runWorkerFirst: ['/*', '!/assets/*', '!/icone.svg']`, `env` com `SENHA` (`bindings.secret()`), `TELAS` (`bindings.assets()`) e `ESTOQUE` (`bindings.durableObject`), `exports` com `Estoque` em `storage: 'sqlite'` e `observability: { enabled: true }`.
 
@@ -177,11 +177,11 @@ Em `arquivos.js`, `abrir` devolve um `ReadableStream` que, a cada `pull`, lê 25
 
 No Worker, o cabeçalho `Origin` é tirado antes de chamar a API, que só conhece os endereços do computador. A conferência entra na Tarefa 3.
 
-- [ ] **Passo 4: Rodar e ver passar**
+- [x] **Passo 4: Rodar e ver passar**
 
 `npm test`. Esperado: 38 passam (3 novos e 35 do backend).
 
-- [ ] **Passo 5: Commit**
+- [x] **Passo 5: Commit**
 
 `git add online .gitignore`, conferindo antes com `git status` que `.env`, `telas` e `.cloudflare` ficaram de fora, e `git commit -m "feat: API do backend roda na Cloudflare"`.
 
