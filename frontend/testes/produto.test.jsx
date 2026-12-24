@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { abrir, erroDe, foto, limparApi, naApi, preencher, PRODUTO } from './apoio.jsx';
+import { abrir, erroDe, foto, irPeloHistorico, limparApi, naApi, preencher, PRODUTO } from './apoio.jsx';
 
 const DIGITADO = {
   'Nome do Produto': 'Café torrado 500 g',
@@ -64,10 +64,11 @@ test('3º cenário: mostra o erro junto de cada campo', async () => {
   expect(await gravados()).toEqual([]);
 });
 
-test('só o obrigatório já basta, e dois cliques não cadastram duas vezes', async () => {
+test('só o obrigatório já basta, e apertar Enter duas vezes não cadastra duas vezes', async () => {
   const user = abrir('/produtos/novo');
   await preencher(user, { 'Nome do Produto': 'Sacola', Descrição: 'Sacola de papel', Categoria: 'Vestuário' });
-  await user.dblClick(screen.getByRole('button', { name: 'Cadastrar' }));
+  screen.getByRole('button', { name: 'Cadastrar' }).focus();
+  await user.keyboard('{Enter}{Enter}');
   await screen.findByRole('status');
   expect(await gravados()).toMatchObject([
     { nome: 'Sacola', codigoBarras: null, quantidade: 0, preco: null, dataValidade: null, imagem: null },
@@ -132,6 +133,14 @@ test('troca e remove a imagem', async () => {
   await user.click(await screen.findByLabelText('Remover a imagem atual'));
   await salvar();
   expect((await gravados())[0].imagem).toBeNull();
+});
+
+test('o que foi digitado num cadastro novo não passa para a edição de outro', async () => {
+  const { id } = (await naApi('POST', '/produtos', PRODUTO)).produto;
+  const user = abrir('/produtos/novo');
+  await preencher(user, { 'Nome do Produto': 'Outro produto' });
+  irPeloHistorico(`/produtos/${id}`);
+  await waitFor(() => expect(screen.getByLabelText('Nome do Produto').value).toBe('Café torrado 500 g'));
 });
 
 test('a exclusão cita o produto na pergunta', async () => {

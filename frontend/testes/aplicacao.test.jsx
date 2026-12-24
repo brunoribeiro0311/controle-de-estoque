@@ -1,8 +1,10 @@
 import { screen, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
-import { abrir, FORNECEDOR, naApi, preencher } from './apoio.jsx';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { abrir, FORNECEDOR, irPeloHistorico, limparApi, naApi, preencher } from './apoio.jsx';
 
 const SEM_API = 'Não foi possível falar com a API. Confira se o backend está rodando e tente de novo.';
+
+beforeEach(limparApi);
 
 function desligarApi() {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
@@ -40,6 +42,14 @@ test('se a API cair ao excluir, a lista diz o motivo uma vez só', async () => {
   await user.click(botao);
   await waitFor(() => expect(screen.queryByRole('table')).toBeNull());
   expect(screen.getAllByRole('alert').map((aviso) => aviso.textContent)).toEqual([SEM_API]);
+});
+
+test('o que foi digitado num cadastro novo não passa para a edição de outro', async () => {
+  const { id } = (await naApi('POST', '/fornecedores', FORNECEDOR)).fornecedor;
+  const user = abrir('/fornecedores/novo');
+  await preencher(user, { 'Nome da Empresa': 'Outra empresa' });
+  irPeloHistorico(`/fornecedores/${id}`);
+  await waitFor(() => expect(screen.getByLabelText('Nome da Empresa').value).toBe('Distribuidora Central'));
 });
 
 test('endereço desconhecido mostra um aviso e o caminho de volta', () => {

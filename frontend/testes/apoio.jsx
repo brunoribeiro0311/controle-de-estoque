@@ -1,5 +1,5 @@
 // O que os testes das telas têm em comum.
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router';
 import App from '../src/App.jsx';
@@ -25,12 +25,12 @@ export const PRODUTO = {
 
 // Fala direto com a API, para preparar um teste ou conferir o que foi gravado.
 export async function naApi(metodo, caminho, dados) {
-  const resposta = await fetch(import.meta.env.VITE_API + caminho, {
-    method: metodo,
-    headers: dados && { 'content-type': 'application/json' },
-    body: dados && JSON.stringify(dados),
-  });
-  return resposta.json();
+  const opcoes = { method: metodo, body: dados };
+  if (dados && !(dados instanceof FormData)) {
+    opcoes.headers = { 'content-type': 'application/json' };
+    opcoes.body = JSON.stringify(dados);
+  }
+  return (await fetch(import.meta.env.VITE_API + caminho, opcoes)).json();
 }
 
 export async function limparApi() {
@@ -53,6 +53,14 @@ export function abrir(caminho) {
 export function recarregar() {
   cleanup();
   mostrar();
+}
+
+// Como escolher outra página no histórico do navegador, sem recarregar.
+export function irPeloHistorico(caminho) {
+  act(() => {
+    window.history.pushState(null, '', caminho);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
 }
 
 export async function preencher(user, valores) {

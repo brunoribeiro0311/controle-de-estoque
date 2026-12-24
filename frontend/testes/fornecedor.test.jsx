@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { abrir, erroDe, FORNECEDOR, limparApi, naApi, preencher, recarregar } from './apoio.jsx';
 
@@ -101,24 +101,18 @@ test('corrigir um número no meio do CNPJ não faz o cursor pular', async () => 
   await user.type(campo, '{Backspace}9', { initialSelectionStart: 4, initialSelectionEnd: 4 });
   expect(campo.value).toBe('12.945.678/0001-95');
   expect(campo.selectionStart).toBe(4);
+
+  // Se faltar um número no meio, a pontuação é refeita na saída do campo.
+  await user.type(campo, '{Backspace}', { initialSelectionStart: 4, initialSelectionEnd: 4 });
+  expect(campo.value).toBe('12.45.678/0001-95');
+  await user.tab();
+  expect(campo.value).toBe('12.456.780/0019-5');
 });
 
 test('editar um fornecedor que não existe mostra o motivo', async () => {
   abrir('/fornecedores/999');
   expect((await screen.findByRole('alert')).textContent).toBe('Fornecedor não encontrado.');
   expect(screen.queryByRole('button', { name: 'Salvar' })).toBeNull();
-});
-
-test('o que foi digitado num cadastro novo não passa para a edição de outro', async () => {
-  const { id } = (await naApi('POST', '/fornecedores', FORNECEDOR)).fornecedor;
-  const user = abrir('/fornecedores/novo');
-  await preencher(user, { 'Nome da Empresa': 'Outra empresa' });
-  // Como escolher outra página no histórico do navegador.
-  act(() => {
-    window.history.pushState(null, '', `/fornecedores/${id}`);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
-  await waitFor(() => expect(screen.getByLabelText('Nome da Empresa').value).toBe('Distribuidora Central'));
 });
 
 test('só exclui depois de confirmar', async () => {
