@@ -1,0 +1,10 @@
+# Material da faculdade: não publicar
+Apostila*.md
+*.mp4
+
+# Dependências do Node
+node_modules/
+
+# Dados criados pelo backend
+backend/dados/
+backend/uploads/
