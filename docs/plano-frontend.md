@@ -30,6 +30,8 @@
 3. A mensagem de sucesso não pode voltar quando a página é recarregada (Tarefa 3).
 4. Se a API cair no meio do preenchimento, o que foi digitado continua na tela (Tarefa 3).
 5. Ao trocar de produto na associação, os fornecedores do produto anterior não podem continuar na tela (Tarefa 5).
+6. O que foi digitado num cadastro não pode passar para outro, ao pular entre páginas pelo histórico do navegador (Tarefa 3).
+7. Uma data digitada pela metade não pode ser gravada como vazia: o navegador a esconde da página (Tarefa 4).
 
 ## Arquivos
 
@@ -40,7 +42,7 @@
 | `frontend/src/api.js` | Conversa com a API |
 | `frontend/src/formatos.js` | CNPJ, telefone, preço e data |
 | `frontend/src/useBusca.js`, `useLista.js`, `useFormulario.js` | O que as páginas têm em comum |
-| `frontend/src/componentes/` | `Cabecalho`, `Campo`, `CampoFormatado` e `Mensagem` |
+| `frontend/src/componentes/` | `Cabecalho`, `Campo`, `CampoFormatado`, `Mensagem` e `Tabela` |
 | `frontend/src/paginas/` | Uma página por arquivo |
 | `frontend/src/estilos.css` | Visual |
 | `frontend/testes/` | `preparo.js`, `apoio.jsx` e um arquivo de teste por assunto |
@@ -79,6 +81,12 @@ test('outro site aberto no navegador não consegue usar a API', async () => {
   }
   assert.deepEqual((await pedir('GET', '/fornecedores')).corpo, []);
 });
+
+test('o navegador não guarda os dados, que mudam a toda hora', async () => {
+  for (const [metodo, caminho] of [['GET', '/fornecedores'], ['GET', '/produtos'], ['GET', '/produtos/999']]) {
+    assert.equal((await pedir(metodo, caminho)).cabecalhos.get('cache-control'), 'no-store', caminho);
+  }
+});
 ```
 
 Em `imagem.test.js`, no fim:
@@ -104,17 +112,19 @@ test('com removerImagem e uma imagem nova, vale a nova', async () => {
 
 - [ ] **Passo 2: Rodar e ver falhar**
 
-Em `backend/`: `npm test`. Esperado: os 2 testes de origem falham (`*` no lugar da origem; 201 no lugar de 403) e o de `removerImagem` falha porque a imagem continua. O último já passa.
+Em `backend/`: `npm test`. Esperado: os 2 testes de origem falham (`*` no lugar da origem; 201 no lugar de 403), o de `removerImagem` falha porque a imagem continua e o do navegador falha porque o cabeçalho não existe. O último já passa.
 
 - [ ] **Passo 3: Implementar**
 
 A verificação de origem vem antes de tudo, inclusive do `cors`, que passa a usar a mesma expressão: `/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/`. Só o `cors` não basta: ele impede outro site de ler a resposta, mas um envio de formulário ainda seria gravado.
 
+Depois de `/uploads`, toda resposta leva `Cache-Control: no-store`. Sem esse cabeçalho, o navegador pode mostrar uma lista antiga logo depois de um cadastro.
+
 Em `docs/desenho-backend.md`, tirar de "Limites conhecidos" os itens da imagem e dos outros sites, e explicar `removerImagem` em "Como enviar os dados".
 
 - [ ] **Passo 4: Rodar e ver passar**
 
-`npm test`. Esperado: 48 testes passam.
+`npm test`. Esperado: 49 testes passam.
 
 - [ ] **Passo 5: Commit**
 
@@ -213,7 +223,7 @@ Na raiz: `git add .gitignore frontend/package.json frontend/package-lock.json fr
 ### Tarefa 3: Páginas de fornecedor
 
 **Arquivos:**
-- Criar: `frontend/src/main.jsx`, `App.jsx`, `api.js`, `useBusca.js`, `useLista.js`, `useFormulario.js`, `componentes/Cabecalho.jsx`, `Campo.jsx`, `CampoFormatado.jsx`, `Mensagem.jsx`, `paginas/Fornecedores.jsx`, `FornecedorFormulario.jsx` e `NaoEncontrada.jsx`
+- Criar: `frontend/src/main.jsx`, `App.jsx`, `api.js`, `useBusca.js`, `useLista.js`, `useFormulario.js`, `componentes/Cabecalho.jsx`, `Campo.jsx`, `CampoFormatado.jsx`, `Mensagem.jsx`, `Tabela.jsx`, `paginas/Fornecedores.jsx`, `FornecedorFormulario.jsx` e `NaoEncontrada.jsx`
 - Alterar: `frontend/vite.config.js` (acrescentar `setupFiles: './testes/preparo.js'`)
 - Testar: `frontend/testes/preparo.js`, `apoio.jsx`, `fornecedor.test.jsx` e `aplicacao.test.jsx`
 
@@ -222,8 +232,8 @@ Na raiz: `git add .gitignore frontend/package.json frontend/package-lock.json fr
 - Produz em `api.js`: `buscar(caminho)`, `cadastrar(caminho, dados)`, `editar(caminho, dados)` e `excluir(caminho)`. Devolvem o JSON da API ou falham com `ErroDaApi`, que tem `message` e `erros`. `dados` pode ser objeto ou `FormData`. Também `enderecoDaImagem(caminho): string`.
 - Produz: `useBusca(caminho | undefined): { dados, erro, recarregar }`. `dados` é `null` até chegar a resposta daquele caminho; `erro` é o texto da falha.
 - Produz: `useLista(lista): { itens, erro, aviso, aoExcluir(item, pergunta) }`. `aviso` é `{ tipo, texto }` ou `null`.
-- Produz: `useFormulario({ lista, vazio, paraTela, paraApi }): { editando, campos, erros, falha, enviando, mudar(campo, valor), aoEnviar }`. `campos` é `null` enquanto o cadastro a editar não chega.
-- Produz: `<Cabecalho titulo voltar? />`, `<Campo rotulo erro? ajuda? controle? ... />`, `<CampoFormatado formatar value aoMudar ... />` e `<Mensagem tipo?>`. Sucesso usa `role="status"`; erro, `role="alert"`.
+- Produz: `useFormulario({ lista, vazio, paraTela, paraApi }): { editando, campos, erros, falha, enviando, campo(nome), mudar(nome, valor), aoEnviar }`. `campos` é `null` enquanto o cadastro a editar não chega. `campo(nome)` devolve `{ name, value, erro, aoMudar }`, prontos para o `<Campo>`. `paraApi(campos, formulario)` recebe também o elemento `<form>`.
+- Produz: `<Cabecalho titulo voltar? />`, `<Campo rotulo erro? ajuda? controle? aoMudar ... />`, `<CampoFormatado formatar value aoMudar ... />`, `<Mensagem tipo?>` e `<Tabela itens erro vazio colunas linha />`. `aoMudar` recebe o texto novo. Mensagem de sucesso usa `role="status"`; de erro, `role="alert"`. A `Tabela` mostra a lista ou, no lugar dela, o erro, o texto `vazio` ou `Carregando...`.
 
 - [ ] **Passo 1: Escrever o preparo e os testes**
 
@@ -364,7 +374,7 @@ export function foto() {
 
 ```jsx
 // frontend/testes/fornecedor.test.jsx
-import { screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { abrir, erroDe, FORNECEDOR, limparApi, naApi, preencher, recarregar } from './apoio.jsx';
 
@@ -431,7 +441,7 @@ test('3º cenário: mostra o erro junto de cada campo e leva o cursor ao primeir
   await preencher(user, { ...DIGITADO, CNPJ: '12345678000190', Telefone: '(61) 3333-4444 ramal 2', 'E-mail': 'ana@' });
   expect(erroDe('Nome da Empresa')).toBeUndefined();
   await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
-  await vi.waitFor(() => expect(erroDe('CNPJ')).toBe('CNPJ inválido.'));
+  await waitFor(() => expect(erroDe('CNPJ')).toBe('CNPJ inválido.'));
   expect(erroDe('Telefone')).toBe('Telefone inválido. Informe DDD e número.');
   expect(erroDe('E-mail')).toBe('E-mail inválido.');
   expect(document.activeElement).toBe(screen.getByLabelText('CNPJ'));
@@ -442,7 +452,7 @@ test('sair de um campo sem corrigir não apaga o erro dele', async () => {
   const user = abrir('/fornecedores/novo');
   await preencher(user, { ...DIGITADO, CNPJ: '12345678000190' });
   await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
-  await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('CNPJ')));
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('CNPJ')));
   await user.tab();
   expect(erroDe('CNPJ')).toBe('CNPJ inválido.');
 });
@@ -474,6 +484,18 @@ test('editar um fornecedor que não existe mostra o motivo', async () => {
   expect(screen.queryByRole('button', { name: 'Salvar' })).toBeNull();
 });
 
+test('o que foi digitado num cadastro novo não passa para a edição de outro', async () => {
+  const { id } = (await naApi('POST', '/fornecedores', FORNECEDOR)).fornecedor;
+  const user = abrir('/fornecedores/novo');
+  await preencher(user, { 'Nome da Empresa': 'Outra empresa' });
+  // Como escolher outra página no histórico do navegador.
+  act(() => {
+    window.history.pushState(null, '', `/fornecedores/${id}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await waitFor(() => expect(screen.getByLabelText('Nome da Empresa').value).toBe('Distribuidora Central'));
+});
+
 test('só exclui depois de confirmar', async () => {
   await naApi('POST', '/fornecedores', FORNECEDOR);
   const confirmar = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
@@ -487,13 +509,24 @@ test('só exclui depois de confirmar', async () => {
   expect((await screen.findByRole('status')).textContent).toBe('Fornecedor excluído com sucesso!');
   expect(await screen.findByText('Nenhum fornecedor cadastrado.')).toBeTruthy();
 });
+
+test('excluir o que outra janela já excluiu avisa e atualiza a lista', async () => {
+  const { id } = (await naApi('POST', '/fornecedores', FORNECEDOR)).fornecedor;
+  vi.stubGlobal('confirm', () => true);
+  const user = abrir('/fornecedores');
+  const botao = await screen.findByRole('button', { name: 'Excluir Distribuidora Central' });
+  await naApi('DELETE', `/fornecedores/${id}`);
+  await user.click(botao);
+  expect((await screen.findByRole('alert')).textContent).toBe('Fornecedor não encontrado.');
+  expect(await screen.findByText('Nenhum fornecedor cadastrado.')).toBeTruthy();
+});
 ```
 
 ```jsx
 // frontend/testes/aplicacao.test.jsx
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { abrir, preencher } from './apoio.jsx';
+import { abrir, FORNECEDOR, naApi, preencher } from './apoio.jsx';
 
 const SEM_API = 'Não foi possível falar com a API. Confira se o backend está rodando e tente de novo.';
 
@@ -522,6 +555,17 @@ test('se a API cair no meio, o formulário mantém o que foi digitado', async ()
   expect((await screen.findByRole('alert')).textContent).toBe(SEM_API);
   expect(screen.getByLabelText('Nome da Empresa').value).toBe('Distribuidora Central');
   expect(screen.getByRole('button', { name: 'Cadastrar' }).disabled).toBe(false);
+});
+
+test('se a API cair ao excluir, a lista diz o motivo uma vez só', async () => {
+  await naApi('POST', '/fornecedores', FORNECEDOR);
+  vi.stubGlobal('confirm', () => true);
+  const user = abrir('/fornecedores');
+  const botao = await screen.findByRole('button', { name: 'Excluir Distribuidora Central' });
+  desligarApi();
+  await user.click(botao);
+  await waitFor(() => expect(screen.queryByRole('table')).toBeNull());
+  expect(screen.getAllByRole('alert').map((aviso) => aviso.textContent)).toEqual([SEM_API]);
 });
 
 test('endereço desconhecido mostra um aviso e o caminho de volta', () => {
@@ -553,11 +597,12 @@ Textos do formulário, na ordem:
 - A mensagem de sucesso vai do formulário para a lista pelo `state` do `navigate`. `useLista` a copia e limpa o histórico.
 - `CampoFormatado` formata quando o cursor está no fim do texto; no meio, espera a saída do campo, e só avisa a mudança se o texto mudou.
 - `mudar` apaga o erro do campo alterado. A cada envio recusado, o foco vai para o primeiro `[aria-invalid="true"]`.
-- Os endereços de cadastrar e editar usam `key` diferente, para um formulário não herdar o conteúdo do outro.
+- Cada formulário usa o endereço da página como `key`, para não herdar o que foi digitado em outro.
+- Quando a exclusão falha, a lista também é recarregada: outra janela pode já ter excluído o item.
 
 - [ ] **Passo 4: Rodar e ver passar**
 
-`npm test`. Esperado: todos passam, 13 deles novos.
+`npm test`. Esperado: todos passam, 16 deles novos.
 
 - [ ] **Passo 5: Commit**
 
@@ -580,7 +625,7 @@ Na raiz: `git add frontend/vite.config.js frontend/src frontend/testes` e `git c
 
 ```jsx
 // frontend/testes/produto.test.jsx
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { abrir, erroDe, foto, limparApi, naApi, preencher, PRODUTO } from './apoio.jsx';
 
@@ -639,7 +684,7 @@ test('3º cenário: mostra o erro junto de cada campo', async () => {
     'Imagem do Produto': new File(['texto'], 'foto.png', { type: 'image/png' }),
   });
   await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
-  await vi.waitFor(() => expect(erroDe('Código de Barras')).toBe('Código de barras deve ter só números.'));
+  await waitFor(() => expect(erroDe('Código de Barras')).toBe('Código de barras deve ter só números.'));
   expect(erroDe('Quantidade em Estoque')).toBe('Quantidade inválida. Use um número inteiro a partir de zero.');
   expect(erroDe('Preço')).toBe('Preço inválido. Use um valor a partir de zero, com até duas casas decimais.');
   expect(erroDe('Imagem do Produto')).toBe('A imagem deve ser JPG, PNG ou WebP.');
@@ -656,11 +701,21 @@ test('só o obrigatório já basta, e dois cliques não cadastram duas vezes', a
   ]);
 });
 
+test('uma data digitada pela metade é recusada, em vez de sumir', async () => {
+  const user = abrir('/produtos/novo');
+  await preencher(user, { ...DIGITADO, 'Data de Validade': '' });
+  // O navegador mostra "30/06/aaaa", mas entrega à página um texto vazio.
+  Object.defineProperty(screen.getByLabelText('Data de Validade'), 'validity', { value: { badInput: true } });
+  await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
+  await waitFor(() => expect(erroDe('Data de Validade')).toBe('Data de validade inválida.'));
+  expect(await gravados()).toEqual([]);
+});
+
 test('a opção "Outro" pede o nome da categoria', async () => {
   const user = abrir('/produtos/novo');
   await preencher(user, { ...DIGITADO, Categoria: 'Outro' });
   await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
-  await vi.waitFor(() => expect(erroDe('Qual categoria?')).toBe('Informe a categoria.'));
+  await waitFor(() => expect(erroDe('Qual categoria?')).toBe('Informe a categoria.'));
   await preencher(user, { 'Qual categoria?': 'Ferramentas' });
   await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
   await screen.findByRole('status');
@@ -680,7 +735,7 @@ test('salvar a edição sem mudar nada não altera o cadastro', async () => {
   expect(screen.getByLabelText('Categoria').value).toBe('Outro');
   expect(screen.getByLabelText('Qual categoria?').value).toBe('Ferramentas');
   await user.click(screen.getByRole('button', { name: 'Salvar' }));
-  await vi.waitFor(() => expect(screen.getByRole('status').textContent).toBe('Produto atualizado com sucesso!'));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Produto atualizado com sucesso!'));
   expect(await gravados()).toEqual(antes);
 });
 
@@ -720,7 +775,7 @@ test('a exclusão cita o produto na pergunta', async () => {
 
 - [ ] **Passo 2: Rodar e ver falhar**
 
-`npm test`. Esperado: os 8 testes de produto falham, porque `/produtos` ainda mostra "Página não encontrada".
+`npm test`. Esperado: os 9 testes de produto falham, porque `/produtos` ainda mostra "Página não encontrada".
 
 - [ ] **Passo 3: Implementar**
 
@@ -740,9 +795,11 @@ Textos do formulário, na ordem:
 
 Ao editar um produto com imagem, a miniatura aparece com a caixa `Remover a imagem atual`.
 
+Se `formulario.elements.dataValidade.validity.badInput` for verdadeiro, a tela envia `incompleta` como data. A API recusa, e o aviso aparece junto do campo.
+
 - [ ] **Passo 4: Rodar e ver passar**
 
-`npm test`. Esperado: todos passam, 8 deles novos.
+`npm test`. Esperado: todos passam, 9 deles novos.
 
 - [ ] **Passo 5: Commit**
 
@@ -765,8 +822,8 @@ Na raiz: `git add frontend/src frontend/testes` e `git commit -m "feat: páginas
 
 ```jsx
 // frontend/testes/associacao.test.jsx
-import { screen } from '@testing-library/react';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import { beforeEach, expect, test } from 'vitest';
 import { abrir, erroDe, FORNECEDOR, limparApi, naApi, preencher, PRODUTO } from './apoio.jsx';
 
 const CENTRAL = 'Distribuidora Central (12.345.678/0001-95)';
@@ -788,7 +845,7 @@ test('o menu leva às três páginas, e a inicial é a de produtos', async () =>
   expect(await screen.findByRole('heading', { name: 'Fornecedores' })).toBeTruthy();
   await user.click(screen.getByRole('link', { name: 'Associação' }));
   expect(await screen.findByRole('heading', { name: 'Associação de Fornecedor a Produto' })).toBeTruthy();
-  await vi.waitFor(() => expect(document.title).toBe('Associação de Fornecedor a Produto | Controle de Estoque'));
+  await waitFor(() => expect(document.title).toBe('Associação de Fornecedor a Produto | Controle de Estoque'));
 });
 
 test('1º cenário: associa um fornecedor ao produto escolhido na lista', async () => {
@@ -831,7 +888,7 @@ test('3º cenário: desassocia um fornecedor', async () => {
 test('sem escolher um fornecedor, o erro aparece junto do campo', async () => {
   const user = abrir(`/associacao/produto/${p}`);
   await user.click(await screen.findByRole('button', { name: 'Associar Fornecedor' }));
-  await vi.waitFor(() => expect(erroDe('Fornecedor')).toBe('Selecione um fornecedor.'));
+  await waitFor(() => expect(erroDe('Fornecedor')).toBe('Selecione um fornecedor.'));
 });
 
 test('ao trocar de produto, mostra só os fornecedores dele', async () => {

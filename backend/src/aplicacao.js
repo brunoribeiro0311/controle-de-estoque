@@ -20,6 +20,12 @@ aplicacao.use(cors({ origin: TELAS }));
 aplicacao.use(express.json());
 aplicacao.use('/uploads', express.static(imagens.PASTA));
 
+// Sem isto, o navegador pode mostrar uma lista antiga logo depois de um cadastro.
+aplicacao.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
 aplicacao.get('/', (req, res) => {
   res.json({ mensagem: 'API de controle de estoque no ar.' });
 });

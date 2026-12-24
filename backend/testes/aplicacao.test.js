@@ -86,6 +86,12 @@ test('outro site aberto no navegador não consegue usar a API', async () => {
   assert.deepEqual((await pedir('GET', '/fornecedores')).corpo, []);
 });
 
+test('o navegador não guarda os dados, que mudam a toda hora', async () => {
+  for (const [metodo, caminho] of [['GET', '/fornecedores'], ['GET', '/produtos'], ['GET', '/produtos/999']]) {
+    assert.equal((await pedir(metodo, caminho)).cabecalhos.get('cache-control'), 'no-store', caminho);
+  }
+});
+
 test('app.js não diz que está rodando quando a porta está ocupada', async () => {
   const ocupada = http.createServer().listen(0, '127.0.0.1');
   await once(ocupada, 'listening');

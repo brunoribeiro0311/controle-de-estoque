@@ -67,6 +67,7 @@ A página inicial é a lista de produtos.
 ## Mudanças na API
 
 - **Só as telas podem usá-la pelo navegador.** Pedidos vindos de outro site recebem o código 403. O Postman continua funcionando.
+- **O navegador não guarda as respostas com dados.** Assim, as listas mostram sempre a situação atual.
 - **A imagem de um produto pode ser removida.** Ao editar, o campo `removerImagem` com o valor `true` apaga a imagem atual. Se uma imagem nova vier junto, vale a nova.
 
 ## Decisões técnicas
