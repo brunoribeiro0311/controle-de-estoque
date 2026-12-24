@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import {
-  formatarCnpj, formatarData, formatarPreco, formatarTelefone, precoParaApi, precoParaTela,
+  formatarCnpj, formatarData, formatarPreco, formatarTelefone, numeroParaApi, precoParaTela,
 } from '../src/formatos.js';
 
 test('o CNPJ ganha pontuação enquanto é digitado', () => {
@@ -26,16 +26,17 @@ test('o que não cabe no formato fica como foi digitado, para a API recusar', ()
   expect(formatarTelefone('+55 61 3333-4444')).toBe('+55 61 3333-4444');
 });
 
-test('o preço digitado em português vai para a API com ponto', () => {
-  expect(precoParaApi('19,90')).toBe('19.90');
-  expect(precoParaApi('R$ 1.234,56')).toBe('1234.56');
-  expect(precoParaApi('19.90')).toBe('19.90');
-  expect(precoParaApi('1.234')).toBe('1234');
-  expect(precoParaApi('')).toBe('');
-  expect(precoParaApi('abc')).toBe('abc');
+test('o número digitado em português vai para a API com ponto', () => {
+  expect(numeroParaApi('19,90')).toBe('19.90');
+  expect(numeroParaApi('R$ 1.234,56')).toBe('1234.56');
+  expect(numeroParaApi('19.90')).toBe('19.90');
+  expect(numeroParaApi('1.234')).toBe('1234');
+  expect(numeroParaApi('')).toBe('');
+  expect(numeroParaApi('abc')).toBe('abc');
   // Fora do formato brasileiro, não adivinha: a API recusa.
-  expect(precoParaApi('1.23,45')).toBe('1.23,45');
-  expect(precoParaApi('0.500')).toBe('0.500');
+  expect(numeroParaApi('1.23,45')).toBe('1.23,45');
+  expect(numeroParaApi('0.500')).toBe('0.500');
+  expect(numeroParaApi('19 90')).toBe('19 90');
 });
 
 test('preço e data aparecem no formato brasileiro', () => {

@@ -85,6 +85,14 @@ test('uma data digitada pela metade é recusada, em vez de sumir', async () => {
   expect(await gravados()).toEqual([]);
 });
 
+test('quantidade e preço aceitam ponto de milhar', async () => {
+  const user = abrir('/produtos/novo');
+  await preencher(user, { ...DIGITADO, 'Quantidade em Estoque': '1.000', Preço: '1.234,56' });
+  await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
+  await screen.findByRole('status');
+  expect(await gravados()).toMatchObject([{ quantidade: 1000, preco: 1234.56 }]);
+});
+
 test('a opção "Outro" pede o nome da categoria', async () => {
   const user = abrir('/produtos/novo');
   await preencher(user, { ...DIGITADO, Categoria: 'Outro' });

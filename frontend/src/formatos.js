@@ -22,11 +22,11 @@ export function formatarTelefone(texto) {
 }
 
 // 1234 | 1234,56 | 1.234 | 1.234,56
-const PRECO_BRASILEIRO = /^\d+(,\d+)?$|^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
+const NUMERO_BRASILEIRO = /^\d+(,\d+)?$|^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/;
 
-export function precoParaApi(texto) {
-  const valor = texto.replace(/R\$|\s/g, '');
-  return PRECO_BRASILEIRO.test(valor) ? valor.replaceAll('.', '').replace(',', '.') : valor;
+export function numeroParaApi(texto) {
+  const valor = texto.replace('R$', '').trim();
+  return NUMERO_BRASILEIRO.test(valor) ? valor.replaceAll('.', '').replace(',', '.') : valor;
 }
 
 export function precoParaTela(numero) {

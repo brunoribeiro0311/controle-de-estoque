@@ -2,7 +2,7 @@ import { enderecoDaImagem } from '../api.js';
 import { Cabecalho } from '../componentes/Cabecalho.jsx';
 import { Campo } from '../componentes/Campo.jsx';
 import { Mensagem } from '../componentes/Mensagem.jsx';
-import { precoParaApi, precoParaTela } from '../formatos.js';
+import { numeroParaApi, precoParaTela } from '../formatos.js';
 import { useFormulario } from '../useFormulario.js';
 
 const CATEGORIAS = ['Eletrônicos', 'Alimentos', 'Vestuário'];
@@ -29,7 +29,7 @@ function paraTela(produto) {
     nome: produto.nome,
     codigoBarras: produto.codigoBarras ?? '',
     descricao: produto.descricao,
-    quantidade: produto.quantidade,
+    quantidade: String(produto.quantidade),
     preco: precoParaTela(produto.preco),
     categoria: produto.categoria,
     outra: !CATEGORIAS.includes(produto.categoria),
@@ -40,10 +40,10 @@ function paraTela(produto) {
 
 function paraApi(campos, formulario) {
   const dados = new FormData();
-  for (const nome of ['nome', 'codigoBarras', 'descricao', 'quantidade', 'categoria', 'dataValidade', 'removerImagem']) {
+  for (const nome of ['nome', 'codigoBarras', 'descricao', 'categoria', 'dataValidade', 'removerImagem']) {
     dados.set(nome, campos[nome]);
   }
-  dados.set('preco', precoParaApi(campos.preco));
+  for (const nome of ['quantidade', 'preco']) dados.set(nome, numeroParaApi(campos[nome]));
   if (campos.imagem) dados.set('imagem', campos.imagem);
   // O navegador entrega vazia uma data digitada pela metade. Assim, a API a recusa em vez de ignorá-la.
   if (formulario.elements.dataValidade.validity.badInput) dados.set('dataValidade', 'incompleta');

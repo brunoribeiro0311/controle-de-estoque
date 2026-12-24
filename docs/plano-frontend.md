@@ -141,7 +141,7 @@ Na raiz: `git add backend/src backend/testes docs/desenho-backend.md` e `git com
 - Testar: `frontend/testes/formatos.test.js`
 
 **Interfaces:**
-- Produz: `formatarCnpj(texto)`, `formatarTelefone(texto)`, `precoParaApi(texto)`, `precoParaTela(numero | null)`, `formatarPreco(numero | null)` e `formatarData('AAAA-MM-DD' | null)`. Todas devolvem texto.
+- Produz: `formatarCnpj(texto)`, `formatarTelefone(texto)`, `numeroParaApi(texto)`, `precoParaTela(numero | null)`, `formatarPreco(numero | null)` e `formatarData('AAAA-MM-DD' | null)`. Todas devolvem texto.
 - Comandos: `npm start` (`vite --open`), `npm run build` (`vite build`) e `npm test` (`vitest run`).
 
 - [ ] **Passo 1: Criar o projeto e instalar**
@@ -154,7 +154,7 @@ Na raiz: `git add backend/src backend/testes docs/desenho-backend.md` e `git com
 // frontend/testes/formatos.test.js
 import { expect, test } from 'vitest';
 import {
-  formatarCnpj, formatarData, formatarPreco, formatarTelefone, precoParaApi, precoParaTela,
+  formatarCnpj, formatarData, formatarPreco, formatarTelefone, numeroParaApi, precoParaTela,
 } from '../src/formatos.js';
 
 test('o CNPJ ganha pontuação enquanto é digitado', () => {
@@ -180,16 +180,17 @@ test('o que não cabe no formato fica como foi digitado, para a API recusar', ()
   expect(formatarTelefone('+55 61 3333-4444')).toBe('+55 61 3333-4444');
 });
 
-test('o preço digitado em português vai para a API com ponto', () => {
-  expect(precoParaApi('19,90')).toBe('19.90');
-  expect(precoParaApi('R$ 1.234,56')).toBe('1234.56');
-  expect(precoParaApi('19.90')).toBe('19.90');
-  expect(precoParaApi('1.234')).toBe('1234');
-  expect(precoParaApi('')).toBe('');
-  expect(precoParaApi('abc')).toBe('abc');
+test('o número digitado em português vai para a API com ponto', () => {
+  expect(numeroParaApi('19,90')).toBe('19.90');
+  expect(numeroParaApi('R$ 1.234,56')).toBe('1234.56');
+  expect(numeroParaApi('19.90')).toBe('19.90');
+  expect(numeroParaApi('1.234')).toBe('1234');
+  expect(numeroParaApi('')).toBe('');
+  expect(numeroParaApi('abc')).toBe('abc');
   // Fora do formato brasileiro, não adivinha: a API recusa.
-  expect(precoParaApi('1.23,45')).toBe('1.23,45');
-  expect(precoParaApi('0.500')).toBe('0.500');
+  expect(numeroParaApi('1.23,45')).toBe('1.23,45');
+  expect(numeroParaApi('0.500')).toBe('0.500');
+  expect(numeroParaApi('19 90')).toBe('19 90');
 });
 
 test('preço e data aparecem no formato brasileiro', () => {
@@ -209,7 +210,7 @@ test('preço e data aparecem no formato brasileiro', () => {
 
 - [ ] **Passo 4: Implementar**
 
-Uma função interna preenche a máscara e só escreve um separador quando há caractere depois dele. O preço só é convertido quando está no formato brasileiro, `/^\d+(,\d+)?$|^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/`; o resto vai como foi digitado.
+Uma função interna preenche a máscara e só escreve um separador quando há caractere depois dele. Um número só é convertido quando está no formato brasileiro, `/^\d+(,\d+)?$|^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/`; o resto vai como foi digitado.
 
 - [ ] **Passo 5: Rodar e ver passar**
 
@@ -601,7 +602,7 @@ Textos do formulário, na ordem:
 |---|---|
 | Nome da Empresa | Insira o nome da empresa |
 | CNPJ | 00.000.000/0000-00 |
-| Endereço | Insira o endereço completo da empresa |
+| Endereço (campo longo) | Insira o endereço completo da empresa |
 | Telefone | (00) 0000-0000 |
 | E-mail | exemplo@fornecedor.com |
 | Contato Principal | Nome do contato principal |
@@ -632,7 +633,7 @@ Na raiz: `git add frontend/vite.config.js frontend/src frontend/testes` e `git c
 - Testar: `frontend/testes/produto.test.jsx`
 
 **Interfaces:**
-- Usa: tudo o que a Tarefa 3 produz, `formatarPreco`, `formatarData`, `precoParaApi` e `precoParaTela`.
+- Usa: tudo o que a Tarefa 3 produz, `formatarPreco`, `formatarData`, `numeroParaApi` e `precoParaTela`.
 - Produz: `/produtos`, `/produtos/novo` e `/produtos/:id`. O formulário sempre envia `FormData`.
 
 - [ ] **Passo 1: Escrever os testes**
@@ -726,6 +727,14 @@ test('uma data digitada pela metade é recusada, em vez de sumir', async () => {
   expect(await gravados()).toEqual([]);
 });
 
+test('quantidade e preço aceitam ponto de milhar', async () => {
+  const user = abrir('/produtos/novo');
+  await preencher(user, { ...DIGITADO, 'Quantidade em Estoque': '1.000', Preço: '1.234,56' });
+  await user.click(screen.getByRole('button', { name: 'Cadastrar' }));
+  await screen.findByRole('status');
+  expect(await gravados()).toMatchObject([{ quantidade: 1000, preco: 1234.56 }]);
+});
+
 test('a opção "Outro" pede o nome da categoria', async () => {
   const user = abrir('/produtos/novo');
   await preencher(user, { ...DIGITADO, Categoria: 'Outro' });
@@ -798,7 +807,7 @@ test('a exclusão cita o produto na pergunta', async () => {
 
 - [ ] **Passo 2: Rodar e ver falhar**
 
-`npm test`. Esperado: os 10 testes de produto falham, porque `/produtos` ainda mostra "Página não encontrada".
+`npm test`. Esperado: os 11 testes de produto falham, porque `/produtos` ainda mostra "Página não encontrada".
 
 - [ ] **Passo 3: Implementar**
 
@@ -818,11 +827,13 @@ Textos do formulário, na ordem:
 
 Ao editar um produto com imagem, a miniatura aparece com a caixa `Remover a imagem atual`.
 
+`numeroParaApi` vale para o preço e para a quantidade.
+
 Se `formulario.elements.dataValidade.validity.badInput` for verdadeiro, a tela envia `incompleta` como data. A API recusa, e o aviso aparece junto do campo.
 
 - [ ] **Passo 4: Rodar e ver passar**
 
-`npm test`. Esperado: todos passam, 10 deles novos.
+`npm test`. Esperado: todos passam, 11 deles novos.
 
 - [ ] **Passo 5: Commit**
 

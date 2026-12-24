@@ -192,7 +192,7 @@ form {
 
 form > button,
 form > p,
-.campo:has(textarea) {
+.campo:has(textarea, .longo) {
   grid-column: 1 / -1;
   margin: 0;
 }

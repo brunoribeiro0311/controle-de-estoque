@@ -32,7 +32,7 @@ export function FornecedorFormulario() {
           <p className="ajuda">Os campos com * são obrigatórios.</p>
           <Campo rotulo="Nome da Empresa" placeholder="Insira o nome da empresa" required {...campo('nome')} />
           <CampoFormatado rotulo="CNPJ" placeholder="00.000.000/0000-00" formatar={formatarCnpj} required {...campo('cnpj')} />
-          <Campo rotulo="Endereço" placeholder="Insira o endereço completo da empresa" required {...campo('endereco')} />
+          <Campo rotulo="Endereço" className="longo" placeholder="Insira o endereço completo da empresa" required {...campo('endereco')} />
           <CampoFormatado rotulo="Telefone" placeholder="(00) 0000-0000" formatar={formatarTelefone} required {...campo('telefone')} />
           <Campo rotulo="E-mail" placeholder="exemplo@fornecedor.com" required {...campo('email')} />
           <Campo rotulo="Contato Principal" placeholder="Nome do contato principal" required {...campo('contato')} />

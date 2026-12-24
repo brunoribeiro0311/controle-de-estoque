@@ -52,7 +52,7 @@ A página inicial é a lista de produtos.
 
 **CNPJ e telefone.** Ganham pontuação enquanto são digitados. O CNPJ aceita letras. Texto com letras no telefone, como um ramal, fica como foi digitado, para a API recusar em vez de virar outro número.
 
-**Preço.** É opcional. A apostila o cita na Fase 2, mas não o põe no formulário. Aceita `19,90`, `1.234,56` e `19.90`.
+**Preço e quantidade.** São opcionais. A apostila cita o preço na Fase 2, mas não o põe no formulário. Ele aceita `19,90`, `1.234,56` e `19.90`. A quantidade é um número inteiro e também aceita o ponto de milhar, como em `1.000`.
 
 **Categoria.** Eletrônicos, Alimentos, Vestuário e Outro. Ao escolher Outro, aparece um campo para escrever a categoria.
 
