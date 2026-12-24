@@ -336,7 +336,7 @@ function mostrar() {
 export function abrir(caminho) {
   window.history.pushState(null, '', caminho);
   mostrar();
-  return userEvent.setup();
+  return userEvent.setup({ delay: null }); // sem pausa entre as teclas
 }
 
 // Como a tecla F5: a página começa de novo, mas o histórico do navegador continua.
