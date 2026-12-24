@@ -1,0 +1,40 @@
+// Sobe a API de verdade para os testes, com banco em memória e pasta de imagens temporária.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { once } = require('node:events');
+
+process.env.BANCO = ':memory:';
+process.env.PASTA_UPLOADS = fs.mkdtempSync(path.join(os.tmpdir(), 'estoque-'));
+
+const aplicacao = require('../src/aplicacao');
+
+let servidor;
+
+async function iniciar() {
+  servidor = aplicacao.listen(0);
+  await once(servidor, 'listening');
+}
+
+async function parar() {
+  servidor.closeAllConnections();
+  servidor.close();
+  await once(servidor, 'close');
+  fs.rmSync(process.env.PASTA_UPLOADS, { recursive: true, force: true });
+}
+
+async function pedir(metodo, caminho, corpo) {
+  const opcoes = { method: metodo };
+  if (corpo instanceof FormData) {
+    opcoes.body = corpo;
+  } else if (corpo !== undefined) {
+    opcoes.headers = { 'content-type': 'application/json' };
+    opcoes.body = typeof corpo === 'string' ? corpo : JSON.stringify(corpo);
+  }
+  const resposta = await fetch(`http://localhost:${servidor.address().port}${caminho}`, opcoes);
+  const ehJson = resposta.headers.get('content-type')?.includes('application/json');
+  const conteudo = await resposta.text();
+  return { status: resposta.status, corpo: ehJson ? JSON.parse(conteudo) : null, cabecalhos: resposta.headers };
+}
+
+module.exports = { iniciar, parar, pedir };
